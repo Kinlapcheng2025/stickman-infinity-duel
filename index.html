@@ -1513,7 +1513,7 @@
                 } else if (data.type === 'input' && role === 'host') {
                     net.remoteInput = data.input || net.remoteInput;
                 } else if (data.type === 'state' && role === 'guest' && game.mode === 'online') {
-                    if (data.mapKey && data.mapKey !== currentMapKey) {
+                    if (data.mapKey && data.mapKey !== currentMapKey && MAPS[data.mapKey]) {
                         currentMapKey = data.mapKey;
                         document.getElementById('hudMapName').textContent = MAPS[currentMapKey].name.toUpperCase();
                     }
@@ -1521,11 +1521,13 @@
                     if (typeof data.roundTimer === 'number') game.roundTimer = data.roundTimer;
                     if (typeof data.roundBannerTimer === 'number') game.roundBannerTimer = data.roundBannerTimer;
                     if (typeof data.roundBannerText === 'string') game.roundBannerText = data.roundBannerText;
-                    if (data.players && players.length === 2) {
-                        for (let i = 0; i < 2; i++) Object.assign(players[i], data.players[i]);
+                    if (Array.isArray(data.players) && data.players.length === 2 && players.length === 2) {
+                        for (let i = 0; i < 2; i++) {
+                            if (data.players[i]) Object.assign(players[i], data.players[i]);
+                        }
                     }
-                    if (data.bullets) bullets = data.bullets;
-                    if (data.crates) crates = data.crates;
+                    if (Array.isArray(data.bullets)) bullets = data.bullets;
+                    if (Array.isArray(data.crates)) crates = data.crates;
                     if (data.state === 'winner' && game.state !== 'winner') {
                         game.winner = data.winner;
                         game.state = 'winner';
@@ -1799,10 +1801,23 @@
 
             if (game.mode === 'online' && net.connected) {
                 if (net.role === 'guest') {
-                    // Guest sends local P1 inputs to host and renders synced state
-                    if (now - net.lastSend > 33) {
+                    // Guest sends local P1 keys to control Player 2 on the host
+                    if (now - net.lastSend > 28) {
                         sendNet({ type: 'input', input: getPlayerInput(1) });
                         net.lastSend = now;
+                    }
+                    // Keep floating weapons, particles, and round banner animating smoothly on P2's screen
+                    if (game.state === 'playing') {
+                        if (game.roundBannerTimer > 0) game.roundBannerTimer -= dt;
+                        for (const c of crates) c.bob = (c.bob || 0) + dt * 4;
+                        for (let i = particles.length - 1; i >= 0; i--) {
+                            const pt = particles[i];
+                            pt.x += pt.vx * dt;
+                            pt.y += pt.vy * dt;
+                            pt.vy += 400 * dt;
+                            pt.life -= dt;
+                            if (pt.life <= 0) particles.splice(i, 1);
+                        }
                     }
                 } else {
                     // Host runs physics and broadcasts game state to guest
