@@ -6,6 +6,7 @@
     <title>Stickman Infinity Duel</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
     <style>
         html, body {
@@ -760,13 +761,13 @@
         // ============================================================
         // MATCH & ROUND FLOW
         // ============================================================
-        function startMatch(mode) {
+        function startMatch(mode, forcedMapKey = null) {
             initAudio();
             startMusicLoop();
             game.mode = mode;
             game.scores = [0, 0];
             game.winner = -1;
-            currentMapKey = selectedMapOption === 'random' ? pickRandomMapKey() : selectedMapOption;
+            currentMapKey = forcedMapKey || (selectedMapOption === 'random' ? pickRandomMapKey() : selectedMapOption);
             document.getElementById('hudMapName').textContent = MAPS[currentMapKey].name.toUpperCase();
             document.getElementById('p2Label').textContent = mode === 'bot' ? 'BOT' : (mode === 'online' ? 'P2 ONLINE' : 'P2');
             document.getElementById('menuOverlay').classList.add('hidden');
@@ -859,6 +860,22 @@
         // INPUT HELPERS
         // ============================================================
         function getPlayerInput(idx) {
+            if (game.mode === 'online') {
+                // On both devices, you control your own stickman with Player 1 keys (or touch pads)
+                const isLocal = (net.role === 'host' && idx === 0) || (net.role === 'guest' && idx === 1);
+                if (isLocal) {
+                    const kb = keybinds.p1;
+                    return {
+                        left: keys.has(kb.left) || touchState.left,
+                        right: keys.has(kb.right) || touchState.right,
+                        jump: keys.has(kb.jump) || touchState.jump,
+                        shoot: keys.has(kb.shoot) || touchState.shoot,
+                        dash: keys.has(kb.dash) || touchState.dash,
+                        dodge: keys.has(kb.dodge) || touchState.dodge
+                    };
+                }
+                return net.remoteInput;
+            }
             if (idx === 0) {
                 const kb = keybinds.p1;
                 return {
@@ -1427,188 +1444,178 @@
                 { key: 'dodge', label: 'Dodge (50% Height)' },
                 { key: 'dash', label: 'Dash' }
             ];
-            container.innerHTML = ['p1', 'p2'].map(pl => {
-                const title = pl === 'p1' ? 'Player 1' : 'Player 2';
-                const accent = pl === 'p1' ? 'text-sky-400' : 'text-rose-400';
-                const rows = actions.map(a => {
-                    const isListening = listeningFor && listeningFor.player === pl && listeningFor.action === a.key;
-                    const val = isListening ? 'PRESS KEY...' : formatKeyCode(keybinds[pl][a.key]);
-                    return `
+            container.innerHTML = ['p1', 'p2'].map(pKey => `
+                <div class="bg-slate-950/60 border border-slate-700/80 rounded-2xl p-3 space-y-2">
+                    <div class="font-black text-xs ${pKey === 'p1' ? 'text-sky-400' : 'text-rose-400'} uppercase">
+                        ${pKey === 'p1' ? 'Player 1' : 'Player 2'}
+                    </div>
+                    ${actions.map(act => `
                         <div class="flex items-center justify-between gap-2 text-xs">
-                            <span class="text-slate-300">${a.label}</span>
-                            <button type="button" data-rebind-player="${pl}" data-rebind-action="${a.key}"
-                                class="px-2.5 py-1 rounded-lg font-mono font-bold text-[11px] border transition ${isListening ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-800 text-amber-200 border-slate-600 hover:border-amber-400'}">
-                                ${val}
+                            <span class="text-slate-300">${act.label}</span>
+                            <button type="button" data-player="${pKey}" data-action="${act.key}" class="rebind-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-mono text-amber-300 text-[11px] min-w-[74px]">
+                                ${listeningFor && listeningFor.player === pKey && listeningFor.action === act.key ? 'PRESS KEY...' : formatKeyCode(keybinds[pKey][act.key])}
                             </button>
                         </div>
-                    `;
-                }).join('');
-                return `<div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-3 space-y-2"><div class="font-black text-xs uppercase ${accent}">${title}</div>${rows}</div>`;
-            }).join('');
+                    `).join('')}
+                </div>
+            `).join('');
 
-            container.querySelectorAll('button[data-rebind-player]').forEach(btn => {
+            container.querySelectorAll('.rebind-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    listeningFor = { player: btn.dataset.rebindPlayer, action: btn.dataset.rebindAction };
+                    listeningFor = { player: btn.dataset.player, action: btn.dataset.action };
+                    document.getElementById('rebindPrompt').textContent = `Press a key for ${listeningFor.player.toUpperCase()} - ${listeningFor.action.toUpperCase()}...`;
                     renderKeybindRows();
                 });
             });
         }
 
-        function updateTouchControlsVisibility() {
-            const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-            const el = document.getElementById('touchControls');
-            if (!el) return;
-            el.classList.toggle('hidden', !(game.state === 'playing' && (isTouch || forceTouchPads)));
+        // Online Room P2P Networking (PeerJS / WebRTC for GitHub Pages)
+        const net = {
+            peer: null,
+            conn: null,
+            role: 'none', // 'none' | 'host' | 'guest'
+            room: '',
+            connected: false,
+            remoteInput: { left: false, right: false, jump: false, shoot: false, dash: false, dodge: false },
+            lastSend: 0
+        };
+
+        function setNetStatus(text, colorClass = 'bg-emerald-400') {
+            const dot = document.getElementById('netStatusDot');
+            const status = document.getElementById('netStatusText');
+            if (status) status.textContent = text;
+            if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${colorClass}`;
         }
 
-        // ============================================================
-        // EVENT LISTENERS
-        // ============================================================
-        window.addEventListener('keydown', (e) => {
-            if (listeningFor) {
-                e.preventDefault();
-                keybinds[listeningFor.player][listeningFor.action] = e.code;
-                saveKeybinds();
-                listeningFor = null;
-                renderKeybindRows();
-                renderControlsGuide();
+        function cleanupPeer() {
+            try { if (net.conn) net.conn.close(); } catch (e) {}
+            try { if (net.peer) net.peer.destroy(); } catch (e) {}
+            net.conn = null;
+            net.peer = null;
+            net.connected = false;
+            net.role = 'none';
+            net.remoteInput = { left: false, right: false, jump: false, shoot: false, dash: false, dodge: false };
+        }
+
+        function setupConnHandlers(conn, role) {
+            net.conn = conn;
+            net.role = role;
+            conn.on('open', () => {
+                net.connected = true;
+                setNetStatus(role === 'host' ? `Friend joined ${net.room}! Click START.` : `Connected to ${net.room}! Waiting for host...`, 'bg-emerald-400');
+                showToast(role === 'host' ? 'Friend connected! Press START ONLINE DUEL.' : 'Connected! Waiting for host to start...');
+            });
+            conn.on('data', (data) => {
+                if (!data || !data.type) return;
+                if (data.type === 'start') {
+                    startMatch('online', data.mapKey);
+                    showToast('Online Duel started!');
+                } else if (data.type === 'input' && role === 'host') {
+                    net.remoteInput = data.input || net.remoteInput;
+                } else if (data.type === 'state' && role === 'guest' && game.mode === 'online') {
+                    if (data.mapKey && data.mapKey !== currentMapKey) {
+                        currentMapKey = data.mapKey;
+                        document.getElementById('hudMapName').textContent = MAPS[currentMapKey].name.toUpperCase();
+                    }
+                    if (data.scores) game.scores = data.scores;
+                    if (typeof data.roundTimer === 'number') game.roundTimer = data.roundTimer;
+                    if (typeof data.roundBannerTimer === 'number') game.roundBannerTimer = data.roundBannerTimer;
+                    if (typeof data.roundBannerText === 'string') game.roundBannerText = data.roundBannerText;
+                    if (data.players && players.length === 2) {
+                        for (let i = 0; i < 2; i++) Object.assign(players[i], data.players[i]);
+                    }
+                    if (data.bullets) bullets = data.bullets;
+                    if (data.crates) crates = data.crates;
+                    if (data.state === 'winner' && game.state !== 'winner') {
+                        game.winner = data.winner;
+                        game.state = 'winner';
+                        const label = data.winner === 0 ? 'PLAYER 1 WINS!' : 'PLAYER 2 WINS!';
+                        document.getElementById('winnerTitle').textContent = label;
+                        document.getElementById('winnerScore').textContent = `${game.scores[0]} - ${game.scores[1]}`;
+                        document.getElementById('winnerOverlay').classList.remove('hidden');
+                    }
+                    updateHUD();
+                }
+            });
+            conn.on('close', () => {
+                net.connected = false;
+                setNetStatus('Disconnected from peer', 'bg-rose-400');
+                showToast('Friend disconnected.');
+            });
+        }
+
+        function sendNet(payload) {
+            if (net.conn && net.connected && net.conn.open) {
+                try { net.conn.send(payload); } catch (e) {}
+            }
+        }
+
+        let activeOnlineRoom = '';
+        document.getElementById('btnCreateRoom')?.addEventListener('click', () => {
+            if (typeof Peer === 'undefined') {
+                showToast('PeerJS failed to load. Check your internet.');
                 return;
             }
-            if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-                e.preventDefault();
-            }
-            keys.add(e.code);
-            if (e.code === 'Escape' && (game.state === 'playing' || game.state === 'paused')) {
-                game.state = game.state === 'playing' ? 'paused' : 'playing';
-                document.getElementById('pauseOverlay').classList.toggle('hidden', game.state !== 'paused');
-            }
-        });
+            cleanupPeer();
+            const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+            activeOnlineRoom = code;
+            net.room = code;
+            net.role = 'host';
+            document.getElementById('roomCodeInput').value = code;
+            setNetStatus(`Creating room ${code}...`, 'bg-amber-400');
 
-        window.addEventListener('keyup', (e) => {
-            keys.delete(e.code);
-        });
-
-        document.querySelectorAll('.map-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                selectedMapOption = btn.dataset.map;
-                highlightSelectedMapBtn(selectedMapOption);
-                updateMapPreview(selectedMapOption);
+            const peer = new Peer(`stickman-duel-${code}`);
+            net.peer = peer;
+            peer.on('open', () => {
+                setNetStatus(`Room ${code} open. Share code!`, 'bg-amber-400');
+                showToast(`Room ${code} created! Send it to your friend.`);
+            });
+            peer.on('connection', (conn) => setupConnHandlers(conn, 'host'));
+            peer.on('error', (err) => {
+                setNetStatus(`Error: ${err.type || 'connection'}`, 'bg-rose-400');
+                showToast('Could not create room. Try again.');
             });
         });
 
-        document.getElementById('btnRandomMap')?.addEventListener('click', () => {
-            const pick = pickRandomMapKey();
-            selectedMapOption = pick;
-            highlightSelectedMapBtn(pick);
-            updateMapPreview(pick);
-            showToast(`Random Map: ${MAPS[pick].name}`);
-        });
-
-        document.getElementById('btnStartLocal2P')?.addEventListener('click', () => startMatch('local'));
-        document.getElementById('btnStartBot')?.addEventListener('click', () => startMatch('bot'));
-        document.getElementById('btnToggleMusic')?.addEventListener('click', toggleMusic);
-
-        document.getElementById('btnPause')?.addEventListener('click', () => {
-            if (game.state !== 'playing') return;
-            game.state = 'paused';
-            document.getElementById('pauseOverlay').classList.remove('hidden');
-        });
-        document.getElementById('btnResume')?.addEventListener('click', () => {
-            game.state = 'playing';
-            document.getElementById('pauseOverlay').classList.add('hidden');
-        });
-        document.getElementById('btnRestartMatch')?.addEventListener('click', () => startMatch(game.mode));
-        document.getElementById('btnRematch')?.addEventListener('click', () => startMatch(game.mode));
-
-        function backToMenu() {
-            game.state = 'menu';
-            document.getElementById('hud').classList.add('hidden');
-            document.getElementById('pauseOverlay').classList.add('hidden');
-            document.getElementById('winnerOverlay').classList.add('hidden');
-            document.getElementById('menuOverlay').classList.remove('hidden');
-            updateTouchControlsVisibility();
-        }
-        document.getElementById('btnBackToMenu')?.addEventListener('click', backToMenu);
-        document.getElementById('btnWinnerMenu')?.addEventListener('click', backToMenu);
-
-        // Settings modal
-        function openSettings() {
-            renderKeybindRows();
-            document.getElementById('settingsOverlay').classList.remove('hidden');
-        }
-        function closeSettings() {
-            listeningFor = null;
-            document.getElementById('settingsOverlay').classList.add('hidden');
-        }
-        document.getElementById('btnOpenSettingsMenu')?.addEventListener('click', openSettings);
-        document.getElementById('btnOpenSettingsPause')?.addEventListener('click', openSettings);
-        document.getElementById('btnCloseSettings')?.addEventListener('click', closeSettings);
-
-        function setGameSpeed(val) {
-            const num = parseFloat(val);
-            if (!isNaN(num) && num > 0) {
-                game.speed = num;
-                const sMenu = document.getElementById('speedSelectMenu');
-                const sPause = document.getElementById('speedSelectPause');
-                if (sMenu) sMenu.value = String(num);
-                if (sPause) sPause.value = String(num);
-                showToast(`Game Speed: ${num}x`);
-            }
-        }
-        document.getElementById('speedSelectMenu')?.addEventListener('change', (e) => setGameSpeed(e.target.value));
-        document.getElementById('speedSelectPause')?.addEventListener('change', (e) => setGameSpeed(e.target.value));
-        document.getElementById('btnDoneSettings')?.addEventListener('click', closeSettings);
-        document.getElementById('btnResetKeybinds')?.addEventListener('click', () => {
-            keybinds = JSON.parse(JSON.stringify(DEFAULT_KEYBINDS));
-            saveKeybinds();
-            renderKeybindRows();
-            renderControlsGuide();
-            showToast('Keybinds reset to defaults!');
-        });
-
-        document.getElementById('btnToggleTouchAlways')?.addEventListener('click', () => {
-            forceTouchPads = !forceTouchPads;
-            document.getElementById('touchToggleLabel').textContent = forceTouchPads ? 'Touch Pads: ON' : 'Auto Touch Pads';
-            updateTouchControlsVisibility();
-        });
-
-        document.querySelectorAll('#touchControls [data-touch]').forEach(btn => {
-            const k = btn.dataset.touch;
-            const on = (e) => { e.preventDefault(); touchState[k] = true; };
-            const off = (e) => { e.preventDefault(); touchState[k] = false; };
-            btn.addEventListener('touchstart', on, { passive: false });
-            btn.addEventListener('touchend', off, { passive: false });
-            btn.addEventListener('mousedown', on);
-            btn.addEventListener('mouseup', off);
-            btn.addEventListener('mouseleave', off);
-        });
-
-        // Online Room UI helpers (GitHub Pages ready)
-        let activeOnlineRoom = '';
-        document.getElementById('btnCreateRoom')?.addEventListener('click', () => {
-            const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-            activeOnlineRoom = code;
-            document.getElementById('roomCodeInput').value = code;
-            document.getElementById('netStatusText').textContent = `Room ${code} ready! Press START ONLINE DUEL.`;
-            showToast(`Room ${code} created! Press START ONLINE DUEL.`);
-        });
         document.getElementById('btnJoinRoom')?.addEventListener('click', () => {
+            if (typeof Peer === 'undefined') {
+                showToast('PeerJS failed to load. Check your internet.');
+                return;
+            }
             const code = (document.getElementById('roomCodeInput').value || '').trim().toUpperCase();
             if (!code) { showToast('Enter a 6-letter room code first.'); return; }
+            cleanupPeer();
             activeOnlineRoom = code;
-            document.getElementById('netStatusText').textContent = `Room ${code} joined! Press START ONLINE DUEL.`;
-            showToast(`Room ${code} ready! Press START ONLINE DUEL.`);
+            net.room = code;
+            net.role = 'guest';
+            setNetStatus(`Joining room ${code}...`, 'bg-amber-400');
+
+            const peer = new Peer();
+            net.peer = peer;
+            peer.on('open', () => {
+                const conn = peer.connect(`stickman-duel-${code}`, { reliable: true });
+                setupConnHandlers(conn, 'guest');
+            });
+            peer.on('error', (err) => {
+                setNetStatus(`Join error: ${err.type || 'not found'}`, 'bg-rose-400');
+                showToast('Room not found. Check the code!');
+            });
         });
+
         document.getElementById('btnStartOnline')?.addEventListener('click', () => {
-            let code = (document.getElementById('roomCodeInput')?.value || activeOnlineRoom || '').trim().toUpperCase();
-            if (!code) {
-                code = Math.random().toString(36).substring(2, 8).toUpperCase();
-                document.getElementById('roomCodeInput').value = code;
+            if (!net.connected) {
+                showToast('Wait for your friend to connect first!');
+                return;
             }
-            activeOnlineRoom = code;
-            document.getElementById('netStatusText').textContent = `Online Duel active in room ${code}`;
-            startMatch('online');
+            if (net.role === 'host') {
+                const mapKey = selectedMapOption === 'random' ? pickRandomMapKey() : selectedMapOption;
+                sendNet({ type: 'start', mapKey });
+                startMatch('online', mapKey);
+            } else {
+                showToast('Waiting for the room host to press START.');
+            }
         });
+
         document.getElementById('btnCopyCode')?.addEventListener('click', () => {
             const inp = document.getElementById('roomCodeInput');
             if (!inp || !inp.value) return;
@@ -1618,13 +1625,214 @@
         });
 
         // ============================================================
+        // UI BUTTONS, KEYBOARD & TOUCH LISTENERS
+        // ============================================================
+        function updateTouchControlsVisibility() {
+            const tc = document.getElementById('touchControls');
+            if (!tc) return;
+            const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+            const show = game.state === 'playing' && (forceTouchPads || isTouchDevice);
+            tc.classList.toggle('hidden', !show);
+        }
+
+        function setGameSpeed(val) {
+            const parsed = parseFloat(val);
+            if (!isNaN(parsed) && parsed > 0) {
+                game.speed = parsed;
+                const sm = document.getElementById('speedSelectMenu');
+                const sp = document.getElementById('speedSelectPause');
+                if (sm) sm.value = String(parsed);
+                if (sp) sp.value = String(parsed);
+            }
+        }
+
+        function openSettings() {
+            listeningFor = null;
+            document.getElementById('rebindPrompt').textContent = 'Click any button below, then press the key you want to assign.';
+            renderKeybindRows();
+            document.getElementById('settingsOverlay').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            listeningFor = null;
+            document.getElementById('settingsOverlay').classList.add('hidden');
+            renderControlsGuide();
+        }
+
+        function togglePause() {
+            if (game.state === 'playing') {
+                game.state = 'paused';
+                document.getElementById('pauseOverlay').classList.remove('hidden');
+                updateTouchControlsVisibility();
+            } else if (game.state === 'paused') {
+                game.state = 'playing';
+                document.getElementById('pauseOverlay').classList.add('hidden');
+                lastTime = performance.now();
+                updateTouchControlsVisibility();
+            }
+        }
+
+        function returnToMenu() {
+            game.state = 'menu';
+            document.getElementById('pauseOverlay').classList.add('hidden');
+            document.getElementById('winnerOverlay').classList.add('hidden');
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('menuOverlay').classList.remove('hidden');
+            updateTouchControlsVisibility();
+        }
+
+        // Game mode start buttons
+        document.getElementById('btnStartLocal2P')?.addEventListener('click', () => startMatch('local'));
+        document.getElementById('btnStartBot')?.addEventListener('click', () => startMatch('bot'));
+
+        // Map selector buttons
+        document.querySelectorAll('.map-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedMapOption = btn.dataset.map;
+                highlightSelectedMapBtn(selectedMapOption);
+                updateMapPreview(selectedMapOption);
+            });
+        });
+
+        document.getElementById('btnRandomMap')?.addEventListener('click', () => {
+            selectedMapOption = 'random';
+            highlightSelectedMapBtn('random');
+            updateMapPreview('random');
+            showToast('Random Map selected!');
+        });
+
+        // HUD & Pause buttons
+        document.getElementById('btnToggleMusic')?.addEventListener('click', toggleMusic);
+        document.getElementById('btnPause')?.addEventListener('click', togglePause);
+        document.getElementById('btnResume')?.addEventListener('click', togglePause);
+        document.getElementById('btnRestartMatch')?.addEventListener('click', () => startMatch(game.mode));
+        document.getElementById('btnBackToMenu')?.addEventListener('click', returnToMenu);
+
+        // Winner overlay buttons
+        document.getElementById('btnRematch')?.addEventListener('click', () => startMatch(game.mode));
+        document.getElementById('btnWinnerMenu')?.addEventListener('click', returnToMenu);
+
+        // Speed selectors
+        document.getElementById('speedSelectMenu')?.addEventListener('change', (e) => setGameSpeed(e.target.value));
+        document.getElementById('speedSelectPause')?.addEventListener('change', (e) => setGameSpeed(e.target.value));
+
+        // Keybind settings modal buttons
+        document.getElementById('btnOpenSettingsMenu')?.addEventListener('click', openSettings);
+        document.getElementById('btnOpenSettingsPause')?.addEventListener('click', openSettings);
+        document.getElementById('btnCloseSettings')?.addEventListener('click', closeSettings);
+        document.getElementById('btnDoneSettings')?.addEventListener('click', closeSettings);
+        document.getElementById('btnResetKeybinds')?.addEventListener('click', () => {
+            keybinds = JSON.parse(JSON.stringify(DEFAULT_KEYBINDS));
+            saveKeybinds();
+            listeningFor = null;
+            renderKeybindRows();
+            renderControlsGuide();
+            showToast('Keybinds reset to defaults!');
+        });
+
+        // Touch pad toggle button
+        document.getElementById('btnToggleTouchAlways')?.addEventListener('click', () => {
+            forceTouchPads = !forceTouchPads;
+            const lbl = document.getElementById('touchToggleLabel');
+            if (lbl) lbl.textContent = forceTouchPads ? 'Touch Pads: ON' : 'Auto Touch Pads';
+            updateTouchControlsVisibility();
+        });
+
+        // On-screen touch controls
+        document.querySelectorAll('#touchControls [data-touch]').forEach(btn => {
+            const action = btn.dataset.touch;
+            const press = (e) => {
+                e.preventDefault();
+                touchState[action] = true;
+            };
+            const release = (e) => {
+                e.preventDefault();
+                touchState[action] = false;
+            };
+            btn.addEventListener('touchstart', press, { passive: false });
+            btn.addEventListener('touchend', release, { passive: false });
+            btn.addEventListener('touchcancel', release, { passive: false });
+            btn.addEventListener('mousedown', press);
+            btn.addEventListener('mouseup', release);
+            btn.addEventListener('mouseleave', release);
+        });
+
+        // Keyboard input & key rebinding
+        window.addEventListener('keydown', (e) => {
+            if (listeningFor) {
+                e.preventDefault();
+                if (e.code !== 'Escape') {
+                    keybinds[listeningFor.player][listeningFor.action] = e.code;
+                    saveKeybinds();
+                    showToast(`Bound ${listeningFor.player.toUpperCase()} ${listeningFor.action.toUpperCase()} to ${formatKeyCode(e.code)}`);
+                }
+                listeningFor = null;
+                document.getElementById('rebindPrompt').textContent = 'Click any button below, then press the key you want to assign.';
+                renderKeybindRows();
+                renderControlsGuide();
+                return;
+            }
+
+            if (e.code === 'Escape' && (game.state === 'playing' || game.state === 'paused')) {
+                togglePause();
+                return;
+            }
+
+            const preventCodes = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Slash'];
+            if (preventCodes.includes(e.code) && game.state === 'playing') {
+                e.preventDefault();
+            }
+            keys.add(e.code);
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys.delete(e.code);
+        });
+
+        // ============================================================
         // MAIN LOOP
         // ============================================================
         let lastTime = performance.now();
         function loop(now) {
             const dt = Math.min(0.05, (now - lastTime) / 1000) * game.speed;
             lastTime = now;
-            updateGame(dt);
+
+            if (game.mode === 'online' && net.connected) {
+                if (net.role === 'guest') {
+                    // Guest sends local P1 inputs to host and renders synced state
+                    if (now - net.lastSend > 33) {
+                        sendNet({ type: 'input', input: getPlayerInput(1) });
+                        net.lastSend = now;
+                    }
+                } else {
+                    // Host runs physics and broadcasts game state to guest
+                    updateGame(dt);
+                    if (now - net.lastSend > 40 && players.length === 2) {
+                        sendNet({
+                            type: 'state',
+                            mapKey: currentMapKey,
+                            scores: game.scores,
+                            roundTimer: game.roundTimer,
+                            roundBannerTimer: game.roundBannerTimer,
+                            roundBannerText: game.roundBannerText,
+                            state: game.state,
+                            winner: game.winner,
+                            players: players.map(p => ({
+                                x: p.x, y: p.y, vx: p.vx, vy: p.vy, h: p.h,
+                                facing: p.facing, hp: p.hp, grounded: p.grounded,
+                                weapon: p.weapon, dodgeAnim: p.dodgeAnim,
+                                dashCooldown: p.dashCooldown, hitFlash: p.hitFlash, runPhase: p.runPhase
+                            })),
+                            bullets: bullets.map(b => ({ x: b.x, y: b.y, color: b.color })),
+                            crates: crates.map(c => ({ x: c.x, y: c.y, weapon: c.weapon, bob: c.bob }))
+                        });
+                        net.lastSend = now;
+                    }
+                }
+            } else {
+                updateGame(dt);
+            }
+
             drawArena();
             requestAnimationFrame(loop);
         }
