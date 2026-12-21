@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Stickman Infinity Duel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #020617;
+            font-family: 'Inter', sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-arcade {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 0.05em;
+        }
+        #gameCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+        .btn-arcade {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+        .btn-arcade:active {
+            transform: scale(0.96);
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+    </style>
+</head>
+<body class="text-slate-100">
+    <!-- Fullscreen Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hidden fixed inset-x-0 top-0 z-20 p-3 sm:p-4 pointer-events-none">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <!-- Player 1 HUD -->
+            <div class="flex-1 max-w-xs glass-panel rounded-2xl p-2.5 sm:p-3 border-l-4 border-l-sky-400">
+                <div class="flex items-center justify-between text-xs font-black uppercase">
+                    <span class="text-sky-400 flex items-center gap-1">
+                        <i class="ph-fill ph-user"></i> P1
+                        <span id="p1WeaponBadge" class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 text-[10px]">PISTOL</span>
+                    </span>
+                    <span id="p1Score" class="font-arcade text-2xl text-amber-300 leading-none">0</span>
+                </div>
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mt-1.5 border border-slate-700">
+                    <div id="p1HpBar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-100" style="width: 100%"></div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="p1DashBar" class="h-full bg-amber-400 transition-all duration-75" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- Center Match Info & Controls -->
+            <div class="flex flex-col items-center gap-1 pointer-events-auto">
+                <div class="glass-panel rounded-2xl px-4 py-1.5 text-center border-amber-400/30">
+                    <div id="hudMapName" class="text-[10px] font-bold uppercase tracking-widest text-amber-300">SKY CITADEL</div>
+                    <div id="hudTimer" class="font-arcade text-2xl text-white leading-none tracking-wider">1:00</div>
+                    <div id="hudRoundInfo" class="text-[9px] font-bold uppercase tracking-widest text-slate-400 leading-tight mt-0.5">FIRST TO 5</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="btnToggleMusic" type="button" class="btn-arcade px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/70 text-xs font-bold text-amber-300 hover:bg-slate-800 flex items-center gap-1">
+                        <i id="musicIcon" class="ph-bold ph-speaker-high"></i> MUSIC
+                    </button>
+                    <button id="btnPause" type="button" class="btn-arcade px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/70 text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center gap-1">
+                        <i class="ph-bold ph-pause"></i> PAUSE
+                    </button>
+                </div>
+            </div>
+
+            <!-- Player 2 HUD -->
+            <div class="flex-1 max-w-xs glass-panel rounded-2xl p-2.5 sm:p-3 border-r-4 border-r-rose-400">
+                <div class="flex items-center justify-between text-xs font-black uppercase">
+                    <span id="p2Score" class="font-arcade text-2xl text-amber-300 leading-none">0</span>
+                    <span class="text-rose-400 flex items-center gap-1">
+                        <span id="p2WeaponBadge" class="mr-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 text-[10px]">PISTOL</span>
+                        <span id="p2Label">P2</span> <i class="ph-fill ph-user"></i>
+                    </span>
+                </div>
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mt-1.5 border border-slate-700">
+                    <div id="p2HpBar" class="h-full bg-gradient-to-l from-rose-500 to-orange-300 transition-all duration-100 ml-auto" style="width: 100%"></div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="p2DashBar" class="h-full bg-amber-400 transition-all duration-75 ml-auto" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div id="menuOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-950/70 backdrop-blur-sm">
+        <div class="w-full max-w-3xl glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 my-auto">
+            <!-- Header -->
+            <div class="text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-1">
+                    <i class="ph-fill ph-crosshair"></i> 2D Stickman Arena Shooter
+                </div>
+                <h1 class="font-arcade text-5xl sm:text-6xl text-transparent bg-clip-text bg-gradient-to-b from-white via-amber-200 to-amber-500 drop-shadow-lg leading-none">
+                    STICKMAN INFINITY DUEL
+                </h1>
+            </div>
+
+            <!-- Game Modes -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <!-- 2P Local -->
+                <div class="bg-slate-900/80 border border-sky-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 text-sky-400 font-black text-sm">
+                            <i class="ph-bold ph-users text-lg"></i> 2P LOCAL
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Same keyboard duel against a friend or family member.</p>
+                    </div>
+                    <button id="btnStartLocal2P" type="button" class="btn-arcade mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-slate-950 font-black text-sm shadow-lg">
+                        PLAY 2P LOCAL
+                    </button>
+                </div>
+
+                <!-- VS Bot AI -->
+                <div class="bg-slate-900/80 border border-rose-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 text-rose-400 font-black text-sm">
+                            <i class="ph-bold ph-robot text-lg"></i> VS BOT AI
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-1">Solo practice against a smart dodging stickman bot.</p>
+                    </div>
+                    <button id="btnStartBot" type="button" class="btn-arcade mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black text-sm shadow-lg">
+                        PLAY VS BOT
+                    </button>
+                </div>
+
+                <!-- Online Room (GitHub Pages Ready) -->
+                <div class="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <span class="flex items-center gap-2 text-emerald-400 font-black text-sm">
+                                <i class="ph-bold ph-globe text-lg"></i> ONLINE DUEL
+                            </span>
+                            <span id="netStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        </div>
+                        <div class="flex gap-1.5 mt-2">
+                            <input id="roomCodeInput" type="text" maxlength="6" placeholder="ROOM CODE" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono uppercase text-amber-300 placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                            <button id="btnCopyCode" type="button" title="Copy Code" class="btn-arcade px-2.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700">
+                                <i class="ph-bold ph-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 mt-2.5">
+                        <button id="btnCreateRoom" type="button" class="btn-arcade py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">
+                            CREATE
+                        </button>
+                        <button id="btnJoinRoom" type="button" class="btn-arcade py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-black text-xs">
+                            JOIN
+                        </button>
+                    </div>
+                    <button id="btnStartOnline" type="button" class="btn-arcade mt-2 w-full py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs shadow-lg flex items-center justify-center gap-1">
+                        <i class="ph-bold ph-play"></i> START ONLINE DUEL
+                    </button>
+                    <div id="netStatusText" class="text-[10px] text-slate-400 mt-1.5 text-center truncate">Ready for GitHub Pages P2P</div>
+                </div>
+            </div>
+
+            <!-- Arena Map Selector -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <span class="font-extrabold uppercase tracking-wider text-xs text-slate-300 flex items-center gap-1.5">
+                        <i class="ph-bold ph-map-trifold text-amber-400"></i> Choose Arena
+                    </span>
+                    <button id="btnRandomMap" type="button" class="btn-arcade px-3 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-bold flex items-center gap-1">
+                        <i class="ph-bold ph-shuffle"></i> RANDOM MAP
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <button data-map="citadel" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border-2 border-amber-400 text-amber-200 text-xs sm:text-sm font-bold text-left transition">
+                        <div>Sky Citadel</div>
+                        <div class="text-[10px] text-slate-400 font-normal">Balanced Platforms</div>
+                    </button>
+                    <button data-map="volcano" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-orange-400">
+                        <div>Magma Forge</div>
+                        <div class="text-[10px] text-orange-300 font-normal">Lava Floor &amp; Bridges</div>
+                    </button>
+                    <button data-map="jade" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-emerald-400">
+                        <div>Jade Sanctum</div>
+                        <div class="text-[10px] text-emerald-300 font-normal">High Temple Tiers</div>
+                    </button>
+                    <button data-map="volt" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-cyan-400">
+                        <div>Volt Spire</div>
+                        <div class="text-[10px] text-cyan-300 font-normal">Dual Bounce Towers</div>
+                    </button>
+                    <button data-map="reactor" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-fuchsia-400">
+                        <div>Void Reactor</div>
+                        <div class="text-[10px] text-fuchsia-300 font-normal">Central Core Pit</div>
+                    </button>
+                    <button data-map="random" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-purple-500/40 text-purple-200 text-xs sm:text-sm font-bold text-left transition hover:border-purple-400">
+                        <div class="flex items-center gap-1"><i class="ph-bold ph-shuffle"></i> Random Map</div>
+                        <div class="text-[10px] text-purple-300 font-normal">Surprise Every Match</div>
+                    </button>
+                </div>
+
+                <!-- Live Map Preview Card -->
+                <div class="mt-3 bg-slate-950/75 border border-slate-700/80 rounded-2xl p-3 flex flex-col sm:flex-row items-center gap-3">
+                    <canvas id="mapPreviewCanvas" width="260" height="146" class="w-full sm:w-52 h-auto rounded-xl border border-slate-700/80 shrink-0"></canvas>
+                    <div class="flex-1 text-center sm:text-left">
+                        <div id="mapPreviewName" class="font-arcade text-2xl text-amber-300 leading-none">Sky Citadel</div>
+                        <div id="mapPreviewDesc" class="text-xs text-slate-300 mt-1">Classic floating platforms with balanced high-ground lanes.</div>
+                        <div id="mapPreviewTags" class="inline-block mt-2 px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600/60 text-[10px] font-bold text-sky-300 uppercase">Balanced Arena</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Guide & Quick Actions -->
+            <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <span class="font-extrabold uppercase tracking-wider text-slate-400">Controls Guide</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1">
+                            <i class="ph-bold ph-gauge text-amber-400"></i>
+                            <span class="text-[11px] font-bold text-slate-300">Speed</span>
+                            <select id="speedSelectMenu" class="bg-transparent text-amber-300 font-bold text-[11px] focus:outline-none cursor-pointer">
+                                <option value="0.5" class="bg-slate-900">0.5x</option>
+                                <option value="0.75" class="bg-slate-900">0.75x</option>
+                                <option value="1" selected class="bg-slate-900">1x</option>
+                                <option value="1.25" class="bg-slate-900">1.25x</option>
+                                <option value="1.5" class="bg-slate-900">1.5x</option>
+                            </select>
+                        </div>
+                        <button id="btnOpenSettingsMenu" type="button" class="btn-arcade px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold border border-amber-400/40 flex items-center gap-1">
+                            <i class="ph-bold ph-gear"></i> KEYBINDS
+                        </button>
+                        <button id="btnToggleTouchAlways" type="button" class="btn-arcade px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center gap-1">
+                            <i class="ph-bold ph-device-mobile"></i>
+                            <span id="touchToggleLabel">Auto Touch Pads</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="controlsGuideGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pauseOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm glass-panel rounded-3xl p-6 text-center space-y-3">
+            <h2 class="font-arcade text-4xl text-amber-300">PAUSED</h2>
+            <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-2 text-xs font-bold">
+                <span class="text-slate-300 flex items-center gap-1.5"><i class="ph-bold ph-gauge text-amber-400"></i> GAME SPEED</span>
+                <select id="speedSelectPause" class="bg-slate-800 border border-slate-600 rounded-lg px-2 py-1 text-amber-300 font-bold focus:outline-none cursor-pointer">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                </select>
+            </div>
+            <button id="btnResume" type="button" class="btn-arcade w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black">RESUME</button>
+            <button id="btnOpenSettingsPause" type="button" class="btn-arcade w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-amber-300 font-bold flex items-center justify-center gap-1.5">
+                <i class="ph-bold ph-gear"></i> KEYBIND SETTINGS
+            </button>
+            <button id="btnRestartMatch" type="button" class="btn-arcade w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold">RESTART MATCH</button>
+            <button id="btnBackToMenu" type="button" class="btn-arcade w-full py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold">MAIN MENU</button>
+        </div>
+    </div>
+
+    <!-- Winner Overlay -->
+    <div id="winnerOverlay" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm glass-panel rounded-3xl p-6 text-center space-y-4">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">Match Complete</div>
+            <h2 id="winnerTitle" class="font-arcade text-5xl text-white leading-none">PLAYER 1 WINS!</h2>
+            <div id="winnerScore" class="font-arcade text-3xl text-amber-400">5 - 2</div>
+            <div class="space-y-2 pt-2">
+                <button id="btnRematch" type="button" class="btn-arcade w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-base">
+                    REMATCH
+                </button>
+                <button id="btnWinnerMenu" type="button" class="btn-arcade w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold">
+                    MAIN MENU
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keybind Settings Modal -->
+    <div id="settingsOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="w-full max-w-lg glass-panel rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-arcade text-3xl text-amber-300">KEYBIND SETTINGS</h3>
+                <button id="btnCloseSettings" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <p id="rebindPrompt" class="text-xs text-slate-300 bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-center">
+                Click any button below, then press the key you want to assign.
+            </p>
+            <div id="keybindRows" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div class="flex justify-between gap-2 pt-2">
+                <button id="btnResetKeybinds" type="button" class="btn-arcade px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-slate-200 hover:bg-slate-700">
+                    RESET DEFAULTS
+                </button>
+                <button id="btnDoneSettings" type="button" class="btn-arcade px-5 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">
+                    DONE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Touch Controls (Mobile / Optional) -->
+    <div id="touchControls" class="hidden fixed inset-x-0 bottom-0 z-20 p-4 flex justify-between items-end pointer-events-none">
+        <div class="flex gap-2 pointer-events-auto">
+            <button data-touch="left" class="w-14 h-14 rounded-2xl bg-slate-900/70 border border-sky-400/50 text-sky-300 text-2xl flex items-center justify-center active:bg-sky-500/40"><i class="ph-bold ph-arrow-left"></i></button>
+            <button data-touch="right" class="w-14 h-14 rounded-2xl bg-slate-900/70 border border-sky-400/50 text-sky-300 text-2xl flex items-center justify-center active:bg-sky-500/40"><i class="ph-bold ph-arrow-right"></i></button>
+        </div>
+        <div class="flex gap-2 pointer-events-auto">
+            <button data-touch="dodge" class="w-14 h-14 rounded-2xl bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-xs active:bg-emerald-500/50">DODGE</button>
+            <button data-touch="dash" class="w-14 h-14 rounded-2xl bg-amber-500/25 border border-amber-400/60 text-amber-300 font-black text-xs active:bg-amber-500/50">DASH</button>
+            <button data-touch="jump" class="w-14 h-14 rounded-2xl bg-slate-900/70 border border-emerald-400/50 text-emerald-300 text-2xl flex items-center justify-center active:bg-emerald-500/40"><i class="ph-bold ph-arrow-up"></i></button>
+            <button data-touch="shoot" class="w-16 h-16 rounded-2xl bg-rose-500/30 border border-rose-400/70 text-rose-200 font-black text-xs active:bg-rose-500/60">FIRE</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 border border-amber-400/50 text-amber-200 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+    <script>
+        // ============================================================
+        // CONFIG & WORLD DIMENSIONS
+        // ============================================================
+        const WORLD_W = 1280;
+        const WORLD_H = 720;
+        const GRAVITY = 1750;
+        const WIN_SCORE = 5;
+        const ROUND_DURATION = 60; // 1 minute
+
+        // ============================================================
+        // WEAPONS
+        // ============================================================
+        const WEAPONS = {
+            pistol: { name: 'PISTOL', damage: 16, speed: 920, cooldown: 0.32, spread: 0.03, pellets: 1, recoil: 110, color: '#38bdf8', ammo: Infinity },
+            shotgun: { name: 'SHOTGUN', damage: 13, speed: 860, cooldown: 0.72, spread: 0.16, pellets: 5, recoil: 320, color: '#f97316', ammo: 8 },
+            rifle: { name: 'RIFLE', damage: 12, speed: 1080, cooldown: 0.12, spread: 0.05, pellets: 1, recoil: 70, color: '#a855f7', ammo: 24 },
+            railgun: { name: 'RAILGUN', damage: 55, speed: 1650, cooldown: 1.05, spread: 0.005, pellets: 1, recoil: 420, color: '#22d3ee', ammo: 4 }
+        };
+
+        // ============================================================
+        // MAPS
+        // ============================================================
+        const MAPS = {
+            citadel: {
+                name: 'Sky Citadel',
+                desc: 'Classic floating platforms with balanced high-ground lanes.',
+                tag: 'Balanced Arena',
+                skyTop: '#0f172a',
+                skyBottom: '#1e293b',
+                platFill: '#334155',
+                platTop: '#38bdf8',
+                hazard: null,
+                spawns: [{ x: 220, y: 420 }, { x: 1060, y: 420 }],
+                platforms: [
+                    { x: 100, y: 580, w: 1080, h: 42 },
+                    { x: 170, y: 450, w: 230, h: 22 },
+                    { x: 880, y: 450, w: 230, h: 22 },
+                    { x: 470, y: 360, w: 340, h: 22 },
+                    { x: 270, y: 245, w: 190, h: 20 },
+                    { x: 820, y: 245, w: 190, h: 20 }
+                ],
+                bouncePads: [{ x: 600, y: 566, w: 80, h: 14, power: -980 }]
+            },
+            volcano: {
+                name: 'Magma Forge',
+                desc: 'Fiery bridges suspended over a bubbling molten lava pit.',
+                tag: 'Hazard Floor',
+                skyTop: '#2c0b0e',
+                skyBottom: '#5c1a0e',
+                platFill: '#44403c',
+                platTop: '#f97316',
+                hazard: { y: 650, color: '#ef4444', type: 'lava' },
+                spawns: [{ x: 200, y: 420 }, { x: 1080, y: 420 }],
+                platforms: [
+                    { x: 70, y: 540, w: 280, h: 28 },
+                    { x: 930, y: 540, w: 280, h: 28 },
+                    { x: 450, y: 510, w: 380, h: 26 },
+                    { x: 220, y: 370, w: 200, h: 20 },
+                    { x: 860, y: 370, w: 200, h: 20 },
+                    { x: 520, y: 260, w: 240, h: 20 }
+                ],
+                bouncePads: [
+                    { x: 380, y: 540, w: 50, h: 14, power: -920 },
+                    { x: 850, y: 540, w: 50, h: 14, power: -920 }
+                ]
+            },
+            jade: {
+                name: 'Jade Sanctum',
+                desc: 'Tiered temple terraces perfect for vertical aerial duels.',
+                tag: 'Vertical Tiers',
+                skyTop: '#064e3b',
+                skyBottom: '#022c22',
+                platFill: '#115e59',
+                platTop: '#34d399',
+                hazard: null,
+                spawns: [{ x: 210, y: 500 }, { x: 1070, y: 500 }],
+                platforms: [
+                    { x: 80, y: 600, w: 1120, h: 40 },
+                    { x: 140, y: 470, w: 200, h: 20 },
+                    { x: 940, y: 470, w: 200, h: 20 },
+                    { x: 390, y: 390, w: 500, h: 20 },
+                    { x: 180, y: 270, w: 180, h: 18 },
+                    { x: 920, y: 270, w: 180, h: 18 },
+                    { x: 540, y: 200, w: 200, h: 18 }
+                ],
+                bouncePads: [
+                    { x: 100, y: 586, w: 70, h: 14, power: -1020 },
+                    { x: 1110, y: 586, w: 70, h: 14, power: -1020 }
+                ]
+            },
+            volt: {
+                name: 'Volt Spire',
+                desc: 'High-energy dual towers connected by super bounce pads.',
+                tag: 'High Mobility',
+                skyTop: '#082f49',
+                skyBottom: '#0c4a6e',
+                platFill: '#1e293b',
+                platTop: '#22d3ee',
+                hazard: null,
+                spawns: [{ x: 220, y: 300 }, { x: 1060, y: 300 }],
+                platforms: [
+                    { x: 120, y: 600, w: 1040, h: 36 },
+                    { x: 140, y: 430, w: 220, h: 22 },
+                    { x: 920, y: 430, w: 220, h: 22 },
+                    { x: 480, y: 470, w: 320, h: 20 },
+                    { x: 420, y: 290, w: 160, h: 18 },
+                    { x: 700, y: 290, w: 160, h: 18 }
+                ],
+                bouncePads: [
+                    { x: 210, y: 586, w: 80, h: 14, power: -1060 },
+                    { x: 990, y: 586, w: 80, h: 14, power: -1060 },
+                    { x: 600, y: 456, w: 80, h: 14, power: -980 }
+                ]
+            },
+            reactor: {
+                name: 'Void Reactor',
+                desc: 'Open central core pit surrounded by narrow catwalks.',
+                tag: 'Danger Core',
+                skyTop: '#1e1b4b',
+                skyBottom: '#3b0764',
+                platFill: '#312e81',
+                platTop: '#e879f9',
+                hazard: { y: 660, color: '#c026d3', type: 'void' },
+                spawns: [{ x: 190, y: 380 }, { x: 1090, y: 380 }],
+                platforms: [
+                    { x: 70, y: 530, w: 310, h: 28 },
+                    { x: 900, y: 530, w: 310, h: 28 },
+                    { x: 520, y: 430, w: 240, h: 20 },
+                    { x: 180, y: 340, w: 180, h: 18 },
+                    { x: 920, y: 340, w: 180, h: 18 },
+                    { x: 490, y: 230, w: 300, h: 18 }
+                ],
+                bouncePads: [{ x: 605, y: 416, w: 70, h: 14, power: -920 }]
+            }
+        };
+
+        const MAP_KEYS = Object.keys(MAPS);
+        let selectedMapOption = 'citadel';
+        let currentMapKey = 'citadel';
+
+        function pickRandomMapKey() {
+            if (MAP_KEYS.length <= 1) return MAP_KEYS[0] || 'citadel';
+            const candidates = MAP_KEYS.filter(k => k !== currentMapKey);
+            return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+
+        function highlightSelectedMapBtn(option) {
+            document.querySelectorAll('.map-btn').forEach(btn => {
+                const active = btn.dataset.map === option;
+                btn.classList.toggle('border-2', active);
+                btn.classList.toggle('border-amber-400', active);
+                btn.classList.toggle('text-amber-200', active);
+                btn.classList.toggle('border', !active);
+                btn.classList.toggle('border-slate-700', !active && btn.dataset.map !== 'random');
+            });
+        }
+
+        function updateMapPreview(option) {
+            const nameEl = document.getElementById('mapPreviewName');
+            const descEl = document.getElementById('mapPreviewDesc');
+            const tagEl = document.getElementById('mapPreviewTags');
+            if (!previewCtx || !previewCanvas) return;
+
+            const isRandom = option === 'random';
+            const map = MAPS[isRandom ? 'citadel' : option] || MAPS.citadel;
+
+            if (nameEl) nameEl.textContent = isRandom ? 'Random Map' : map.name;
+            if (descEl) descEl.textContent = isRandom ? 'Automatically picks a different arena at the start of each match.' : map.desc;
+            if (tagEl) tagEl.textContent = isRandom ? 'Surprise Rotation' : map.tag;
+
+            const pw = previewCanvas.width;
+            const ph = previewCanvas.height;
+            const sx = pw / WORLD_W;
+            const sy = ph / WORLD_H;
+
+            const grad = previewCtx.createLinearGradient(0, 0, 0, ph);
+            grad.addColorStop(0, map.skyTop);
+            grad.addColorStop(1, map.skyBottom);
+            previewCtx.fillStyle = grad;
+            previewCtx.fillRect(0, 0, pw, ph);
+
+            if (map.hazard) {
+                previewCtx.fillStyle = map.hazard.color;
+                previewCtx.globalAlpha = 0.7;
+                previewCtx.fillRect(0, map.hazard.y * sy, pw, ph - map.hazard.y * sy);
+                previewCtx.globalAlpha = 1;
+            }
+
+            for (const plat of map.platforms) {
+                previewCtx.fillStyle = map.platFill;
+                previewCtx.fillRect(plat.x * sx, plat.y * sy, plat.w * sx, Math.max(3, plat.h * sy));
+                previewCtx.fillStyle = map.platTop;
+                previewCtx.fillRect(plat.x * sx, plat.y * sy, plat.w * sx, 2);
+            }
+
+            for (const bp of (map.bouncePads || [])) {
+                previewCtx.fillStyle = '#facc15';
+                previewCtx.fillRect(bp.x * sx, bp.y * sy, bp.w * sx, Math.max(2, bp.h * sy));
+            }
+
+            if (map.spawns && map.spawns[0]) {
+                previewCtx.fillStyle = '#38bdf8';
+                previewCtx.beginPath();
+                previewCtx.arc(map.spawns[0].x * sx, map.spawns[0].y * sy, 4, 0, Math.PI * 2);
+                previewCtx.fill();
+            }
+            if (map.spawns && map.spawns[1]) {
+                previewCtx.fillStyle = '#fb7185';
+                previewCtx.beginPath();
+                previewCtx.arc(map.spawns[1].x * sx, map.spawns[1].y * sy, 4, 0, Math.PI * 2);
+                previewCtx.fill();
+            }
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            el.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                el.classList.remove('opacity-100');
+                el.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        let viewMetrics = { vw: window.innerWidth, vh: window.innerHeight, scale: 1, offsetX: 0, offsetY: 0 };
+
+        function resizeCanvas() {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(vw * dpr);
+            canvas.height = Math.floor(vh * dpr);
+            canvas.style.width = vw + 'px';
+            canvas.style.height = vh + 'px';
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const scale = Math.min(vw / WORLD_W, vh / WORLD_H);
+            const offsetX = (vw - WORLD_W * scale) / 2;
+            const offsetY = (vh - WORLD_H * scale) / 2;
+            viewMetrics = { vw, vh, scale, offsetX, offsetY };
+        }
+
+        function getWorldTransform() {
+            return viewMetrics;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // ============================================================
+        // KEYBINDS (P1 dash = Space, P2 dash = Enter by default)
+        // ============================================================
+        const DEFAULT_KEYBINDS = {
+            p1: { left: 'KeyA', right: 'KeyD', jump: 'KeyW', shoot: 'KeyF', dash: 'Space', dodge: 'KeyS' },
+            p2: { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', shoot: 'Slash', dash: 'Enter', dodge: 'ArrowDown' }
+        };
+        let keybinds = loadKeybinds();
+        let listeningFor = null; // { player: 'p1'|'p2', action: string }
+
+        function loadKeybinds() {
+            try {
+                const raw = localStorage.getItem('stickman_keybinds_v2');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.p1 && parsed.p2) return parsed;
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_KEYBINDS));
+        }
+
+        function saveKeybinds() {
+            try { localStorage.setItem('stickman_keybinds_v2', JSON.stringify(keybinds)); } catch (e) {}
+        }
+
+        function formatKeyCode(code) {
+            if (!code) return '?';
+            if (code === 'Space') return 'SPACE';
+            if (code === 'Enter') return 'ENTER';
+            if (code === 'ArrowLeft') return '←';
+            if (code === 'ArrowRight') return '→';
+            if (code === 'ArrowUp') return '↑';
+            if (code === 'ArrowDown') return '↓';
+            if (code === 'Slash') return '/';
+            if (code.startsWith('Key')) return code.slice(3);
+            if (code.startsWith('Digit')) return code.slice(5);
+            return code.replace('Left', ' L').replace('Right', ' R').toUpperCase();
+        }
+
+        // ============================================================
+        // GAME STATE
+        // ============================================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const previewCanvas = document.getElementById('mapPreviewCanvas');
+        const previewCtx = previewCanvas ? previewCanvas.getContext('2d') : null;
+
+        const keys = new Set();
+        const touchState = { left: false, right: false, jump: false, shoot: false, dash: false, dodge: false };
+        let forceTouchPads = false;
+
+        const game = {
+            mode: 'local', // 'local' | 'bot' | 'online'
+            state: 'menu', // 'menu' | 'playing' | 'paused' | 'winner'
+            speed: 1,
+            scores: [0, 0],
+            roundTimer: ROUND_DURATION,
+            roundBannerTimer: 0,
+            roundBannerText: '',
+            crateTimer: 4.5,
+            shake: 0,
+            winner: -1
+        };
+
+        let players = [];
+        let bullets = [];
+        let particles = [];
+        let crates = [];
+
+        function createPlayer(id, x, y, color, facing) {
+            return {
+                id,
+                x, y,
+                vx: 0, vy: 0,
+                w: 28, h: 62,
+                baseH: 62,
+                color,
+                facing,
+                hp: 100,
+                maxHp: 100,
+                grounded: false,
+                jumpsLeft: 1,
+                weapon: 'pistol',
+                ammo: Infinity,
+                fireCooldown: 0,
+                dashCooldown: 0,
+                dashTimer: 0,
+                dodgeTimer: 0,
+                dodgeCooldown: 0,
+                dodgeAnim: 0,
+                hitFlash: 0,
+                runPhase: 0
+            };
+        }
+
+        // ============================================================
+        // EPIC SYNTHESIZER MUSIC (WEB AUDIO API)
+        // ============================================================
+        let audioCtx = null;
+        let musicInterval = null;
+        let musicStep = 0;
+        let musicEnabled = true;
+
+        const BASS_LINE = [110, 110, 130.81, 110, 98, 98, 123.47, 130.81]; // A2 C3 G2 B2
+        const LEAD_LINE = [440, 0, 523.25, 0, 587.33, 523.25, 440, 392, 329.63, 0, 392, 0, 440, 493.88, 523.25, 0];
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function playTone(freq, type, duration, vol, slideTo = null) {
+            if (!audioCtx || !musicEnabled || freq <= 0) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        function tickMusic() {
+            if (!musicEnabled || game.state !== 'playing') return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const step = musicStep % 16;
+            // Kick drum on beats 0, 4, 8, 12
+            if (step % 4 === 0) playTone(140, 'sine', 0.14, 0.16, 40);
+            // Snare on 4, 12
+            if (step % 8 === 4) playTone(260, 'triangle', 0.08, 0.07, 120);
+            // Driving bassline
+            playTone(BASS_LINE[Math.floor(step / 2) % BASS_LINE.length], 'sawtooth', 0.16, 0.045);
+            // Heroic synth lead
+            const lead = LEAD_LINE[step];
+            if (lead > 0) playTone(lead, 'square', 0.15, 0.032);
+
+            musicStep++;
+        }
+
+        function startMusicLoop() {
+            if (musicInterval) return;
+            musicInterval = setInterval(tickMusic, 145);
+        }
+
+        function toggleMusic() {
+            musicEnabled = !musicEnabled;
+            const icon = document.getElementById('musicIcon');
+            if (icon) {
+                icon.className = musicEnabled ? 'ph-bold ph-speaker-high' : 'ph-bold ph-speaker-slash';
+            }
+            if (musicEnabled) initAudio();
+            showToast(musicEnabled ? 'Music: ON' : 'Music: OFF');
+        }
+
+        // ============================================================
+        // MATCH & ROUND FLOW
+        // ============================================================
+        function startMatch(mode) {
+            initAudio();
+            startMusicLoop();
+            game.mode = mode;
+            game.scores = [0, 0];
+            game.winner = -1;
+            currentMapKey = selectedMapOption === 'random' ? pickRandomMapKey() : selectedMapOption;
+            document.getElementById('hudMapName').textContent = MAPS[currentMapKey].name.toUpperCase();
+            document.getElementById('p2Label').textContent = mode === 'bot' ? 'BOT' : (mode === 'online' ? 'P2 ONLINE' : 'P2');
+            document.getElementById('menuOverlay').classList.add('hidden');
+            document.getElementById('pauseOverlay').classList.add('hidden');
+            document.getElementById('winnerOverlay').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            updateTouchControlsVisibility();
+            resetRound('FIGHT!');
+            game.state = 'playing';
+        }
+
+        function resetRound(bannerText = 'FIGHT!') {
+            const map = MAPS[currentMapKey];
+            players = [
+                createPlayer(0, map.spawns[0].x, map.spawns[0].y, '#38bdf8', 1),
+                createPlayer(1, map.spawns[1].x, map.spawns[1].y, '#fb7185', -1)
+            ];
+            bullets = [];
+            particles = [];
+            crates = [];
+            game.roundTimer = ROUND_DURATION;
+            game.crateTimer = 4.5;
+            game.roundBannerTimer = 1.2;
+            game.roundBannerText = bannerText;
+            updateHUD();
+        }
+
+        function scoreRound(winnerIdx) {
+            game.scores[winnerIdx]++;
+            game.shake = 14;
+            if (game.scores[winnerIdx] >= WIN_SCORE) {
+                game.winner = winnerIdx;
+                game.state = 'winner';
+                const label = winnerIdx === 0 ? 'PLAYER 1 WINS!' : (game.mode === 'bot' ? 'BOT WINS!' : 'PLAYER 2 WINS!');
+                document.getElementById('winnerTitle').textContent = label;
+                document.getElementById('winnerScore').textContent = `${game.scores[0]} - ${game.scores[1]}`;
+                document.getElementById('winnerOverlay').classList.remove('hidden');
+                updateHUD();
+            } else {
+                const msg = winnerIdx === 0 ? 'P1 SCORES!' : (game.mode === 'bot' ? 'BOT SCORES!' : 'P2 SCORES!');
+                resetRound(msg);
+            }
+        }
+
+        // ============================================================
+        // WEAPON DRAWING (SHARED BY STICKMEN & FALLING DROPS)
+        // ============================================================
+        function drawWeaponSprite(c, weaponKey, accentColor) {
+            if (weaponKey === 'pistol') {
+                c.fillStyle = '#334155';
+                c.fillRect(0, -3, 6, 11); // grip
+                c.fillStyle = '#cbd5e1';
+                c.fillRect(-1, -7, 17, 6); // slide
+                c.fillStyle = accentColor;
+                c.fillRect(14, -6, 4, 3); // muzzle tip
+            } else if (weaponKey === 'shotgun') {
+                c.fillStyle = '#78350f';
+                c.fillRect(-8, -3, 12, 6); // wood stock
+                c.fillStyle = '#1e293b';
+                c.fillRect(4, -5, 22, 5); // receiver & barrel
+                c.fillStyle = '#f97316';
+                c.fillRect(12, -1, 10, 4); // pump
+                c.fillStyle = '#94a3b8';
+                c.fillRect(24, -6, 4, 6); // heavy muzzle
+            } else if (weaponKey === 'rifle') {
+                c.fillStyle = '#1e293b';
+                c.fillRect(-9, -3, 11, 5); // stock
+                c.fillStyle = '#475569';
+                c.fillRect(2, -5, 20, 6); // body
+                c.fillStyle = '#a855f7';
+                c.fillRect(9, 1, 5, 8); // curved mag
+                c.fillStyle = '#0f172a';
+                c.fillRect(22, -4, 12, 3); // barrel
+                c.fillStyle = '#e2e8f0';
+                c.fillRect(7, -8, 6, 3); // optic sight
+            } else if (weaponKey === 'railgun') {
+                c.fillStyle = '#0f172a';
+                c.fillRect(-8, -5, 16, 9); // stock/body
+                c.fillStyle = '#334155';
+                c.fillRect(8, -7, 26, 4); // upper rail
+                c.fillRect(8, 1, 26, 4); // lower rail
+                c.fillStyle = '#22d3ee';
+                c.fillRect(8, -2, 24, 2); // glowing core
+                c.fillStyle = '#a5f3fc';
+                c.fillRect(32, -5, 4, 8); // emitter tip
+            }
+        }
+
+        // ============================================================
+        // INPUT HELPERS
+        // ============================================================
+        function getPlayerInput(idx) {
+            if (idx === 0) {
+                const kb = keybinds.p1;
+                return {
+                    left: keys.has(kb.left) || touchState.left,
+                    right: keys.has(kb.right) || touchState.right,
+                    jump: keys.has(kb.jump) || touchState.jump,
+                    shoot: keys.has(kb.shoot) || touchState.shoot,
+                    dash: keys.has(kb.dash) || touchState.dash,
+                    dodge: keys.has(kb.dodge) || touchState.dodge
+                };
+            }
+            if (game.mode === 'bot') {
+                return getBotInput();
+            }
+            const kb = keybinds.p2;
+            return {
+                left: keys.has(kb.left),
+                right: keys.has(kb.right),
+                jump: keys.has(kb.jump),
+                shoot: keys.has(kb.shoot),
+                dash: keys.has(kb.dash),
+                dodge: keys.has(kb.dodge)
+            };
+        }
+
+        function getBotInput() {
+            const bot = players[1];
+            const target = players[0];
+            const dx = target.x - bot.x;
+            const dy = target.y - bot.y;
+            const dist = Math.hypot(dx, dy);
+            const incomingBullet = bullets.some(b =>
+                b.owner !== bot.id &&
+                Math.abs(b.y - bot.y) < 22 &&
+                Math.abs(b.x - bot.x) < 150 &&
+                ((b.vx > 0 && b.x < bot.x) || (b.vx < 0 && b.x > bot.x))
+            );
+            return {
+                left: dx < -180 || (dist < 160 && dx > 0),
+                right: dx > 180 || (dist < 160 && dx < 0),
+                jump: dy < -60 && Math.random() < 0.08,
+                shoot: Math.abs(dy) < 95,
+                dash: Math.random() < 0.008 && dist > 120,
+                dodge: incomingBullet && bot.dodgeCooldown <= 0
+            };
+        }
+
+        function getBotInput() {
+            const bot = players[1];
+            const target = players[0];
+            const dx = target.x - bot.x;
+            const dy = target.y - bot.y;
+            const dist = Math.hypot(dx, dy);
+            return {
+                left: dx < -180 || (dist < 160 && dx > 0),
+                right: dx > 180 || (dist < 160 && dx < 0),
+                jump: dy < -60 && Math.random() < 0.08,
+                shoot: Math.abs(dy) < 95,
+                dash: Math.random() < 0.008 && dist > 120
+            };
+        }
+
+        // ============================================================
+        // UPDATE LOOP
+        // ============================================================
+        function spawnParticles(x, y, color, count = 8, speed = 220) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const mag = (0.3 + Math.random() * 0.7) * speed;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * mag,
+                    vy: Math.sin(angle) * mag,
+                    life: 0.25 + Math.random() * 0.3,
+                    maxLife: 0.55,
+                    color,
+                    size: 2 + Math.random() * 3
+                });
+            }
+        }
+
+        function fireWeapon(p) {
+            const w = WEAPONS[p.weapon];
+            p.fireCooldown = w.cooldown;
+            const gunX = p.x + p.facing * 24;
+            const gunY = p.y - 10;
+
+            for (let i = 0; i < w.pellets; i++) {
+                const spreadAngle = (Math.random() - 0.5) * w.spread;
+                const dirAngle = (p.facing === 1 ? 0 : Math.PI) + spreadAngle;
+                bullets.push({
+                    x: gunX,
+                    y: gunY,
+                    vx: Math.cos(dirAngle) * w.speed,
+                    vy: Math.sin(dirAngle) * w.speed,
+                    owner: p.id,
+                    damage: w.damage,
+                    color: w.color,
+                    life: 1.4
+                });
+            }
+
+            p.vx -= p.facing * w.recoil;
+            spawnParticles(gunX, gunY, w.color, 4, 150);
+
+            if (p.ammo !== Infinity) {
+                p.ammo--;
+                if (p.ammo <= 0) {
+                    p.weapon = 'pistol';
+                    p.ammo = Infinity;
+                }
+            }
+        }
+
+        function updateGame(dt) {
+            if (game.state !== 'playing') return;
+            const map = MAPS[currentMapKey];
+
+            if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 28);
+            if (game.roundBannerTimer > 0) game.roundBannerTimer -= dt;
+
+            // Round countdown timer (1:00 per round)
+            game.roundTimer = Math.max(0, game.roundTimer - dt);
+            if (game.roundTimer <= 0) {
+                if (players[0].hp > players[1].hp) {
+                    scoreRound(0);
+                } else if (players[1].hp > players[0].hp) {
+                    scoreRound(1);
+                } else {
+                    resetRound('TIME UP! DRAW!');
+                }
+                return;
+            }
+
+            // Spawn weapon drops from the sky
+            game.crateTimer -= dt;
+            if (game.crateTimer <= 0 && crates.length < 2) {
+                const pool = ['shotgun', 'rifle', 'railgun'];
+                const weapon = pool[Math.floor(Math.random() * pool.length)];
+                crates.push({
+                    x: 160 + Math.random() * (WORLD_W - 320),
+                    y: -30,
+                    vy: 0,
+                    weapon,
+                    bob: Math.random() * Math.PI * 2
+                });
+                game.crateTimer = 6 + Math.random() * 4;
+            }
+
+            // Update players
+            for (let i = 0; i < players.length; i++) {
+                const p = players[i];
+                const inp = getPlayerInput(i);
+
+                if (p.fireCooldown > 0) p.fireCooldown -= dt;
+                if (p.dashCooldown > 0) p.dashCooldown -= dt;
+                if (p.dashTimer > 0) p.dashTimer -= dt;
+                if (p.dodgeCooldown > 0) p.dodgeCooldown -= dt;
+                if (p.dodgeTimer > 0) p.dodgeTimer -= dt;
+                if (p.hitFlash > 0) p.hitFlash -= dt;
+
+                // Trigger dodge: makes vertical hitbox 50% smaller with smooth animation
+                if (inp.dodge && p.dodgeCooldown <= 0 && p.dodgeTimer <= 0) {
+                    p.dodgeTimer = 0.42;
+                    p.dodgeCooldown = 1.05;
+                    if (!p.grounded && p.vy < 180) {
+                        p.vy += 220;
+                    }
+                    spawnParticles(p.x, p.y + p.h * 0.25, '#34d399', 8, 160);
+                }
+
+                const targetDodgeAnim = p.dodgeTimer > 0 ? 1 : 0;
+                p.dodgeAnim += (targetDodgeAnim - p.dodgeAnim) * Math.min(1, dt * 22);
+
+                // Vertical hitbox shrinks by 50% from top to bottom during dodge
+                const prevH = p.h;
+                const newH = p.baseH * (1 - 0.5 * p.dodgeAnim);
+                if (p.grounded) {
+                    const prevFoot = p.y + prevH / 2;
+                    p.h = newH;
+                    p.y = prevFoot - p.h / 2;
+                } else {
+                    p.h = newH;
+                }
+
+                const moveSpeed = p.dodgeTimer > 0 ? 290 : 360;
+                if (p.dashTimer <= 0) {
+                    if (inp.left) {
+                        p.vx += (-moveSpeed - p.vx) * Math.min(1, dt * 14);
+                        p.facing = -1;
+                        p.runPhase += dt * 12;
+                    } else if (inp.right) {
+                        p.vx += (moveSpeed - p.vx) * Math.min(1, dt * 14);
+                        p.facing = 1;
+                        p.runPhase += dt * 12;
+                    } else {
+                        p.vx *= Math.pow(0.001, dt);
+                    }
+                }
+
+                if (inp.dash && p.dashCooldown <= 0) {
+                    p.dashCooldown = 1.6;
+                    p.dashTimer = 0.16;
+                    p.vx = p.facing * 860;
+                    p.vy = -80;
+                    spawnParticles(p.x, p.y, '#fbbf24', 10, 200);
+                }
+
+                if (inp.jump && p.jumpsLeft > 0 && p.vy > -180) {
+                    p.vy = -785;
+                    p.grounded = false;
+                    p.jumpsLeft--;
+                    spawnParticles(p.x, p.y + p.h / 2, '#94a3b8', 6, 120);
+                }
+
+                if (inp.shoot && p.fireCooldown <= 0) {
+                    fireWeapon(p);
+                }
+
+                const prevBottom = p.y + p.h / 2;
+                p.vy += GRAVITY * dt;
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+
+                // Keep inside horizontal arena bounds
+                if (p.x < 30) { p.x = 30; p.vx = 0; }
+                if (p.x > WORLD_W - 30) { p.x = WORLD_W - 30; p.vx = 0; }
+
+                // Platform collisions
+                p.grounded = false;
+                const newBottom = p.y + p.h / 2;
+                for (const plat of map.platforms) {
+                    if (p.vy >= 0 &&
+                        p.x + p.w / 2 > plat.x &&
+                        p.x - p.w / 2 < plat.x + plat.w &&
+                        prevBottom <= plat.y + 10 &&
+                        newBottom >= plat.y) {
+                        p.y = plat.y - p.h / 2;
+                        p.vy = 0;
+                        p.grounded = true;
+                        p.jumpsLeft = 1;
+                    }
+                }
+
+                // Bounce pads
+                for (const bp of (map.bouncePads || [])) {
+                    if (p.x + p.w / 2 > bp.x &&
+                        p.x - p.w / 2 < bp.x + bp.w &&
+                        p.y + p.h / 2 >= bp.y &&
+                        p.y + p.h / 2 <= bp.y + bp.h + 18) {
+                        p.vy = bp.power;
+                        p.grounded = false;
+                        p.jumpsLeft = 1;
+                        spawnParticles(bp.x + bp.w / 2, bp.y, '#facc15', 10, 260);
+                    }
+                }
+
+                // Hazard / Fall out check
+                if ((map.hazard && p.y + p.h / 2 >= map.hazard.y) || p.y > WORLD_H + 140) {
+                    scoreRound(1 - i);
+                    return;
+                }
+            }
+
+            // Update falling weapon drops
+            for (let i = crates.length - 1; i >= 0; i--) {
+                const c = crates[i];
+                c.bob += dt * 4;
+                c.vy += GRAVITY * 0.45 * dt;
+                c.y += c.vy * dt;
+
+                for (const plat of map.platforms) {
+                    if (c.vy >= 0 && c.x > plat.x && c.x < plat.x + plat.w && c.y + 18 >= plat.y && c.y <= plat.y + 20) {
+                        c.y = plat.y - 18;
+                        c.vy = 0;
+                    }
+                }
+
+                if (c.y > WORLD_H + 60) {
+                    crates.splice(i, 1);
+                    continue;
+                }
+
+                let picked = false;
+                for (const p of players) {
+                    if (Math.hypot(p.x - c.x, p.y - c.y) < 38) {
+                        p.weapon = c.weapon;
+                        p.ammo = WEAPONS[c.weapon].ammo;
+                        spawnParticles(c.x, c.y, WEAPONS[c.weapon].color, 12, 220);
+                        picked = true;
+                        break;
+                    }
+                }
+                if (picked) crates.splice(i, 1);
+            }
+
+            // Update bullets
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                b.x += b.vx * dt;
+                b.y += b.vy * dt;
+                b.life -= dt;
+
+                if (b.life <= 0 || b.x < -40 || b.x > WORLD_W + 40) {
+                    bullets.splice(i, 1);
+                    continue;
+                }
+
+                const target = players[1 - b.owner];
+                if (Math.abs(b.x - target.x) < target.w / 2 + 8 && Math.abs(b.y - target.y) < target.h / 2 + 4) {
+                    target.hp = Math.max(0, target.hp - b.damage);
+                    target.hitFlash = 0.12;
+                    target.vx += (b.vx > 0 ? 1 : -1) * 180;
+                    game.shake = Math.min(12, game.shake + 4);
+                    spawnParticles(b.x, b.y, b.color, 9, 240);
+                    bullets.splice(i, 1);
+
+                    if (target.hp <= 0) {
+                        spawnParticles(target.x, target.y, target.color, 26, 360);
+                        scoreRound(b.owner);
+                        return;
+                    }
+                }
+            }
+
+            // Update particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.vy += 400 * dt;
+                pt.life -= dt;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            if (!players.length) return;
+            document.getElementById('p1Score').textContent = game.scores[0];
+            document.getElementById('p2Score').textContent = game.scores[1];
+            document.getElementById('p1HpBar').style.width = `${Math.max(0, players[0].hp)}%`;
+            document.getElementById('p2HpBar').style.width = `${Math.max(0, players[1].hp)}%`;
+            document.getElementById('p1DashBar').style.width = `${Math.max(0, (1 - players[0].dashCooldown / 1.6) * 100)}%`;
+            document.getElementById('p2DashBar').style.width = `${Math.max(0, (1 - players[1].dashCooldown / 1.6) * 100)}%`;
+            document.getElementById('p1WeaponBadge').textContent = WEAPONS[players[0].weapon].name;
+            document.getElementById('p2WeaponBadge').textContent = WEAPONS[players[1].weapon].name;
+
+            const timerEl = document.getElementById('hudTimer');
+            if (timerEl) {
+                const secs = Math.ceil(game.roundTimer);
+                const m = Math.floor(secs / 60);
+                const s = secs % 60;
+                timerEl.textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+                timerEl.classList.toggle('text-rose-400', secs <= 15);
+                timerEl.classList.toggle('text-white', secs > 15);
+            }
+        }
+
+        // ============================================================
+        // RENDERING
+        // ============================================================
+        function drawStickman(p) {
+            ctx.save();
+            const footY = p.y + p.h / 2;
+            const d = p.dodgeAnim || 0;
+
+            // Keep feet anchored at the bottom so the top shrinks by 50%
+            ctx.translate(p.x, footY);
+            ctx.translate(0, -p.baseH / 2);
+
+            ctx.strokeStyle = p.hitFlash > 0 ? '#ffffff' : p.color;
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            const swing = p.grounded && Math.abs(p.vx) > 25 ? Math.sin(p.runPhase) * 10 : 0;
+
+            // Ducking / crouching kinematics: lean forward, bend knees, lower head
+            const hipX = 0;
+            const hipY = 12 + d * 12;
+            const headX = p.facing * (d * 13);
+            const headY = -22 + d * 24;
+            const shoulderX = p.facing * (d * 9);
+            const shoulderY = -11 + d * 22;
+
+            // Head
+            ctx.beginPath();
+            ctx.arc(headX, headY, 10, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Torso leaning forward into a duck
+            ctx.beginPath();
+            ctx.moveTo(shoulderX, shoulderY);
+            ctx.lineTo(hipX, hipY);
+            ctx.stroke();
+
+            // Bent legs (knees bend out & forward while feet stay planted at baseH/2)
+            const footBaselineY = 30;
+            const backKneeX = hipX - p.facing * (8 + d * 6) + swing * (1 - d * 0.5);
+            const backKneeY = (hipY + footBaselineY) * 0.5 + d * 2;
+            const frontKneeX = hipX + p.facing * (6 + d * 11) - swing * (1 - d * 0.5);
+            const frontKneeY = (hipY + footBaselineY) * 0.5 + d * 1;
+
+            ctx.beginPath();
+            ctx.moveTo(hipX, hipY);
+            ctx.lineTo(backKneeX, backKneeY);
+            ctx.lineTo(hipX - 9 + swing * (1 - d * 0.5), footBaselineY);
+
+            ctx.moveTo(hipX, hipY);
+            ctx.lineTo(frontKneeX, frontKneeY);
+            ctx.lineTo(hipX + 9 - swing * (1 - d * 0.5), footBaselineY);
+            ctx.stroke();
+
+            // Weapon Arm & Gun
+            ctx.save();
+            ctx.translate(shoulderX, shoulderY + 4);
+            ctx.scale(p.facing, 1);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(13, -1);
+            ctx.stroke();
+
+            ctx.translate(10, -1);
+            drawWeaponSprite(ctx, p.weapon, WEAPONS[p.weapon].color);
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        function drawArena() {
+            const { scale, offsetX, offsetY, vw, vh } = getWorldTransform();
+            const map = MAPS[currentMapKey];
+
+            // Background sky
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, vh);
+            bgGrad.addColorStop(0, map.skyTop);
+            bgGrad.addColorStop(1, map.skyBottom);
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, vw, vh);
+
+            ctx.save();
+            const shakeX = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
+            const shakeY = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
+            ctx.translate(offsetX + shakeX, offsetY + shakeY);
+            ctx.scale(scale, scale);
+
+            // Hazard floor
+            if (map.hazard) {
+                ctx.fillStyle = map.hazard.color;
+                ctx.globalAlpha = 0.65;
+                ctx.fillRect(-300, map.hazard.y, WORLD_W + 600, 400);
+                ctx.globalAlpha = 1;
+            }
+
+            // Platforms
+            for (const plat of map.platforms) {
+                ctx.fillStyle = map.platFill;
+                ctx.beginPath();
+                ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 8);
+                ctx.fill();
+
+                ctx.fillStyle = map.platTop;
+                ctx.fillRect(plat.x + 4, plat.y, plat.w - 8, 4);
+            }
+
+            // Bounce pads
+            for (const bp of (map.bouncePads || [])) {
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.roundRect(bp.x, bp.y, bp.w, bp.h, 6);
+                ctx.fill();
+            }
+
+            // Falling weapon pickups (actual glowing weapons!)
+            for (const c of crates) {
+                const wInfo = WEAPONS[c.weapon];
+                const bobY = Math.sin(c.bob) * 5;
+                ctx.save();
+                ctx.translate(c.x, c.y + bobY);
+
+                ctx.fillStyle = wInfo.color;
+                ctx.globalAlpha = 0.2;
+                ctx.beginPath();
+                ctx.arc(0, 0, 26, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+
+                ctx.translate(-10, 0);
+                drawWeaponSprite(ctx, c.weapon, wInfo.color);
+                ctx.restore();
+            }
+
+            // Players
+            for (const p of players) drawStickman(p);
+
+            // Bullets
+            for (const b of bullets) {
+                ctx.fillStyle = b.color;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Particles
+            for (const pt of particles) {
+                ctx.fillStyle = pt.color;
+                ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+                ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+            }
+            ctx.globalAlpha = 1;
+
+            // Round banner
+            if (game.roundBannerTimer > 0 && game.state === 'playing') {
+                ctx.fillStyle = 'rgba(255,255,255,0.95)';
+                ctx.font = 'bold 84px Bangers, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(game.roundBannerText, WORLD_W / 2, WORLD_H / 2 - 40);
+            }
+
+            ctx.restore();
+        }
+
+        // ============================================================
+        // CONTROLS GUIDE & KEYBIND SETTINGS UI
+        // ============================================================
+        function renderControlsGuide() {
+            const grid = document.getElementById('controlsGuideGrid');
+            if (!grid) return;
+            const p1 = keybinds.p1;
+            const p2 = keybinds.p2;
+            grid.innerHTML = `
+                <div class="bg-slate-950/60 border border-sky-500/25 rounded-xl p-2.5">
+                    <div class="font-black text-sky-400 mb-1">PLAYER 1</div>
+                    <div class="flex flex-wrap gap-1.5 text-[11px]">
+                        <span class="px-1.5 py-0.5 rounded bg-slate-800">Move: ${formatKeyCode(p1.left)} / ${formatKeyCode(p1.right)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-800">Jump: ${formatKeyCode(p1.jump)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-800">Shoot: ${formatKeyCode(p1.shoot)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Dodge: ${formatKeyCode(p1.dodge)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Dash: ${formatKeyCode(p1.dash)}</span>
+                    </div>
+                </div>
+                <div class="bg-slate-950/60 border border-rose-500/25 rounded-xl p-2.5">
+                    <div class="font-black text-rose-400 mb-1">PLAYER 2</div>
+                    <div class="flex flex-wrap gap-1.5 text-[11px]">
+                        <span class="px-1.5 py-0.5 rounded bg-slate-800">Move: ${formatKeyCode(p2.left)} / ${formatKeyCode(p2.right)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-800">Jump: ${formatKeyCode(p2.jump)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-800">Shoot: ${formatKeyCode(p2.shoot)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Dodge: ${formatKeyCode(p2.dodge)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Dash: ${formatKeyCode(p2.dash)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderKeybindRows() {
+            const container = document.getElementById('keybindRows');
+            if (!container) return;
+            const actions = [
+                { key: 'left', label: 'Move Left' },
+                { key: 'right', label: 'Move Right' },
+                { key: 'jump', label: 'Jump' },
+                { key: 'shoot', label: 'Shoot' },
+                { key: 'dodge', label: 'Dodge (50% Height)' },
+                { key: 'dash', label: 'Dash' }
+            ];
+            container.innerHTML = ['p1', 'p2'].map(pl => {
+                const title = pl === 'p1' ? 'Player 1' : 'Player 2';
+                const accent = pl === 'p1' ? 'text-sky-400' : 'text-rose-400';
+                const rows = actions.map(a => {
+                    const isListening = listeningFor && listeningFor.player === pl && listeningFor.action === a.key;
+                    const val = isListening ? 'PRESS KEY...' : formatKeyCode(keybinds[pl][a.key]);
+                    return `
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-300">${a.label}</span>
+                            <button type="button" data-rebind-player="${pl}" data-rebind-action="${a.key}"
+                                class="px-2.5 py-1 rounded-lg font-mono font-bold text-[11px] border transition ${isListening ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-800 text-amber-200 border-slate-600 hover:border-amber-400'}">
+                                ${val}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+                return `<div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-3 space-y-2"><div class="font-black text-xs uppercase ${accent}">${title}</div>${rows}</div>`;
+            }).join('');
+
+            container.querySelectorAll('button[data-rebind-player]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    listeningFor = { player: btn.dataset.rebindPlayer, action: btn.dataset.rebindAction };
+                    renderKeybindRows();
+                });
+            });
+        }
+
+        function updateTouchControlsVisibility() {
+            const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+            const el = document.getElementById('touchControls');
+            if (!el) return;
+            el.classList.toggle('hidden', !(game.state === 'playing' && (isTouch || forceTouchPads)));
+        }
+
+        // ============================================================
+        // EVENT LISTENERS
+        // ============================================================
+        window.addEventListener('keydown', (e) => {
+            if (listeningFor) {
+                e.preventDefault();
+                keybinds[listeningFor.player][listeningFor.action] = e.code;
+                saveKeybinds();
+                listeningFor = null;
+                renderKeybindRows();
+                renderControlsGuide();
+                return;
+            }
+            if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+                e.preventDefault();
+            }
+            keys.add(e.code);
+            if (e.code === 'Escape' && (game.state === 'playing' || game.state === 'paused')) {
+                game.state = game.state === 'playing' ? 'paused' : 'playing';
+                document.getElementById('pauseOverlay').classList.toggle('hidden', game.state !== 'paused');
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys.delete(e.code);
+        });
+
+        document.querySelectorAll('.map-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedMapOption = btn.dataset.map;
+                highlightSelectedMapBtn(selectedMapOption);
+                updateMapPreview(selectedMapOption);
+            });
+        });
+
+        document.getElementById('btnRandomMap')?.addEventListener('click', () => {
+            const pick = pickRandomMapKey();
+            selectedMapOption = pick;
+            highlightSelectedMapBtn(pick);
+            updateMapPreview(pick);
+            showToast(`Random Map: ${MAPS[pick].name}`);
+        });
+
+        document.getElementById('btnStartLocal2P')?.addEventListener('click', () => startMatch('local'));
+        document.getElementById('btnStartBot')?.addEventListener('click', () => startMatch('bot'));
+        document.getElementById('btnToggleMusic')?.addEventListener('click', toggleMusic);
+
+        document.getElementById('btnPause')?.addEventListener('click', () => {
+            if (game.state !== 'playing') return;
+            game.state = 'paused';
+            document.getElementById('pauseOverlay').classList.remove('hidden');
+        });
+        document.getElementById('btnResume')?.addEventListener('click', () => {
+            game.state = 'playing';
+            document.getElementById('pauseOverlay').classList.add('hidden');
+        });
+        document.getElementById('btnRestartMatch')?.addEventListener('click', () => startMatch(game.mode));
+        document.getElementById('btnRematch')?.addEventListener('click', () => startMatch(game.mode));
+
+        function backToMenu() {
+            game.state = 'menu';
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('pauseOverlay').classList.add('hidden');
+            document.getElementById('winnerOverlay').classList.add('hidden');
+            document.getElementById('menuOverlay').classList.remove('hidden');
+            updateTouchControlsVisibility();
+        }
+        document.getElementById('btnBackToMenu')?.addEventListener('click', backToMenu);
+        document.getElementById('btnWinnerMenu')?.addEventListener('click', backToMenu);
+
+        // Settings modal
+        function openSettings() {
+            renderKeybindRows();
+            document.getElementById('settingsOverlay').classList.remove('hidden');
+        }
+        function closeSettings() {
+            listeningFor = null;
+            document.getElementById('settingsOverlay').classList.add('hidden');
+        }
+        document.getElementById('btnOpenSettingsMenu')?.addEventListener('click', openSettings);
+        document.getElementById('btnOpenSettingsPause')?.addEventListener('click', openSettings);
+        document.getElementById('btnCloseSettings')?.addEventListener('click', closeSettings);
+
+        function setGameSpeed(val) {
+            const num = parseFloat(val);
+            if (!isNaN(num) && num > 0) {
+                game.speed = num;
+                const sMenu = document.getElementById('speedSelectMenu');
+                const sPause = document.getElementById('speedSelectPause');
+                if (sMenu) sMenu.value = String(num);
+                if (sPause) sPause.value = String(num);
+                showToast(`Game Speed: ${num}x`);
+            }
+        }
+        document.getElementById('speedSelectMenu')?.addEventListener('change', (e) => setGameSpeed(e.target.value));
+        document.getElementById('speedSelectPause')?.addEventListener('change', (e) => setGameSpeed(e.target.value));
+        document.getElementById('btnDoneSettings')?.addEventListener('click', closeSettings);
+        document.getElementById('btnResetKeybinds')?.addEventListener('click', () => {
+            keybinds = JSON.parse(JSON.stringify(DEFAULT_KEYBINDS));
+            saveKeybinds();
+            renderKeybindRows();
+            renderControlsGuide();
+            showToast('Keybinds reset to defaults!');
+        });
+
+        document.getElementById('btnToggleTouchAlways')?.addEventListener('click', () => {
+            forceTouchPads = !forceTouchPads;
+            document.getElementById('touchToggleLabel').textContent = forceTouchPads ? 'Touch Pads: ON' : 'Auto Touch Pads';
+            updateTouchControlsVisibility();
+        });
+
+        document.querySelectorAll('#touchControls [data-touch]').forEach(btn => {
+            const k = btn.dataset.touch;
+            const on = (e) => { e.preventDefault(); touchState[k] = true; };
+            const off = (e) => { e.preventDefault(); touchState[k] = false; };
+            btn.addEventListener('touchstart', on, { passive: false });
+            btn.addEventListener('touchend', off, { passive: false });
+            btn.addEventListener('mousedown', on);
+            btn.addEventListener('mouseup', off);
+            btn.addEventListener('mouseleave', off);
+        });
+
+        // Online Room UI helpers (GitHub Pages ready)
+        let activeOnlineRoom = '';
+        document.getElementById('btnCreateRoom')?.addEventListener('click', () => {
+            const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+            activeOnlineRoom = code;
+            document.getElementById('roomCodeInput').value = code;
+            document.getElementById('netStatusText').textContent = `Room ${code} ready! Press START ONLINE DUEL.`;
+            showToast(`Room ${code} created! Press START ONLINE DUEL.`);
+        });
+        document.getElementById('btnJoinRoom')?.addEventListener('click', () => {
+            const code = (document.getElementById('roomCodeInput').value || '').trim().toUpperCase();
+            if (!code) { showToast('Enter a 6-letter room code first.'); return; }
+            activeOnlineRoom = code;
+            document.getElementById('netStatusText').textContent = `Room ${code} joined! Press START ONLINE DUEL.`;
+            showToast(`Room ${code} ready! Press START ONLINE DUEL.`);
+        });
+        document.getElementById('btnStartOnline')?.addEventListener('click', () => {
+            let code = (document.getElementById('roomCodeInput')?.value || activeOnlineRoom || '').trim().toUpperCase();
+            if (!code) {
+                code = Math.random().toString(36).substring(2, 8).toUpperCase();
+                document.getElementById('roomCodeInput').value = code;
+            }
+            activeOnlineRoom = code;
+            document.getElementById('netStatusText').textContent = `Online Duel active in room ${code}`;
+            startMatch('online');
+        });
+        document.getElementById('btnCopyCode')?.addEventListener('click', () => {
+            const inp = document.getElementById('roomCodeInput');
+            if (!inp || !inp.value) return;
+            inp.select();
+            document.execCommand('copy');
+            showToast('Room code copied!');
+        });
+
+        // ============================================================
+        // MAIN LOOP
+        // ============================================================
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000) * game.speed;
+            lastTime = now;
+            updateGame(dt);
+            drawArena();
+            requestAnimationFrame(loop);
+        }
+
+        window.onload = function () {
+            renderControlsGuide();
+            highlightSelectedMapBtn(selectedMapOption);
+            updateMapPreview(selectedMapOption);
+            resizeCanvas();
+            lastTime = performance.now();
+            requestAnimationFrame(loop);
+        };
+    </script>
+</body>
+</html>
