@@ -17,7 +17,6 @@
             overflow: hidden;
             background: #020617;
             font-family: 'Inter', sans-serif;
-            touch-action: none;
             user-select: none;
             -webkit-user-select: none;
         }
@@ -32,9 +31,14 @@
             position: fixed;
             inset: 0;
             z-index: 1;
+            pointer-events: none;
+        }
+        #menuOverlay, #pauseOverlay, #winnerOverlay, #settingsOverlay, #hud {
+            touch-action: manipulation;
         }
         .btn-arcade {
             transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+            cursor: pointer;
         }
         .btn-arcade:active {
             transform: scale(0.96);
@@ -92,6 +96,30 @@
                     <button id="btnPause" type="button" class="btn-arcade px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-600/70 text-xs font-bold text-slate-200 hover:bg-slate-800 flex items-center gap-1">
                         <i class="ph-bold ph-pause"></i> PAUSE
                     </button>
+                </div>
+            </div>
+
+            <!-- Player 3 HUD (Shown in 3P matches) -->
+            <div id="p3HudCard" class="hidden flex-1 max-w-xs glass-panel rounded-2xl p-2.5 sm:p-3 border-t-4 border-t-amber-400">
+                <div class="flex items-center justify-between text-xs font-black uppercase">
+                    <span class="text-amber-300 flex items-center gap-1 flex-wrap">
+                        <i class="ph-fill ph-user"></i> <span id="p3Label">P3</span>
+                        <span id="p3WeaponBadge" class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[10px]">PISTOL</span>
+                        <span id="p3GrenadeBadge" class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-200 text-[10px]">💣 3</span>
+                    </span>
+                    <span id="p3Score" class="font-arcade text-2xl text-amber-300 leading-none">0</span>
+                </div>
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mt-1.5 border border-slate-700">
+                    <div id="p3HpBar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-200 transition-all duration-100" style="width: 100%"></div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="p3DashBar" class="h-full bg-amber-400 transition-all duration-75" style="width: 100%"></div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="p3AmmoBar" class="h-full bg-yellow-300 transition-all duration-100" style="width: 100%"></div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="p3ShieldBar" class="h-full bg-indigo-400 transition-all duration-75" style="width: 100%"></div>
                 </div>
             </div>
 
@@ -189,7 +217,46 @@
                     <button id="btnStartOnline" type="button" class="btn-arcade mt-2 w-full py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs shadow-lg flex items-center justify-center gap-1">
                         <i class="ph-bold ph-play"></i> START ONLINE DUEL
                     </button>
+                    <button id="btnStartOnline3P" type="button" class="btn-arcade mt-1.5 w-full py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow-lg flex items-center justify-center gap-1">
+                        <i class="ph-bold ph-users-three"></i> START 3P ONLINE DUEL
+                    </button>
                     <div id="netStatusText" class="text-[10px] text-slate-400 mt-1.5 text-center truncate">Ready for P2P Room</div>
+                </div>
+            </div>
+
+            <!-- 3P Mode & Team Setup (Full Width) -->
+            <div class="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold uppercase tracking-wider text-xs text-amber-300 flex items-center gap-1.5">
+                            <i class="ph-bold ph-users-three"></i> 3P Mode (1v1v1 or 2v1)
+                        </span>
+                        <span id="threePMatchupBadge" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-black text-amber-200">
+                            1v1v1 FFA
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="btnRandomizeTeams" type="button" class="btn-arcade px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-bold flex items-center gap-1">
+                            <i class="ph-bold ph-shuffle"></i> RANDOMIZE TEAMS
+                        </button>
+                        <button id="btnStartLocal3P" type="button" class="btn-arcade px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-black">
+                            PLAY 3P
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="btnCycleTeam0" type="button" class="btn-arcade p-2 rounded-xl bg-slate-950/80 border border-sky-500/40 text-left">
+                        <div class="text-[10px] font-black text-sky-400">P1 (YOU)</div>
+                        <div id="teamLabel0" class="text-xs font-black text-white mt-0.5">TEAM A</div>
+                    </button>
+                    <button id="btnCycleTeam1" type="button" class="btn-arcade p-2 rounded-xl bg-slate-950/80 border border-rose-500/40 text-left">
+                        <div class="text-[10px] font-black text-rose-400">P2</div>
+                        <div id="teamLabel1" class="text-xs font-black text-white mt-0.5">TEAM B</div>
+                    </button>
+                    <button id="btnCycleTeam2" type="button" class="btn-arcade p-2 rounded-xl bg-slate-950/80 border border-amber-400/40 text-left">
+                        <div class="text-[10px] font-black text-amber-300">P3</div>
+                        <div id="teamLabel2" class="text-xs font-black text-white mt-0.5">SOLO</div>
+                    </button>
                 </div>
             </div>
 
@@ -205,27 +272,27 @@
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    <button data-map="citadel" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border-2 border-amber-400 text-amber-200 text-xs sm:text-sm font-bold text-left transition">
+                    <button data-map="citadel" type="button" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border-2 border-amber-400 text-amber-200 text-xs sm:text-sm font-bold text-left transition">
                         <div>Sky Citadel</div>
                         <div class="text-[10px] text-slate-400 font-normal">Solid Floor &amp; Platforms</div>
                     </button>
-                    <button data-map="volcano" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-orange-400">
+                    <button data-map="volcano" type="button" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-orange-400">
                         <div>Magma Forge</div>
                         <div class="text-[10px] text-orange-300 font-normal">Forge Deck &amp; Bridges</div>
                     </button>
-                    <button data-map="jade" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-emerald-400">
+                    <button data-map="jade" type="button" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-emerald-400">
                         <div>Jade Sanctum</div>
                         <div class="text-[10px] text-emerald-300 font-normal">Temple Floor &amp; Tiers</div>
                     </button>
-                    <button data-map="volt" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-cyan-400">
+                    <button data-map="volt" type="button" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-cyan-400">
                         <div>Volt Spire</div>
                         <div class="text-[10px] text-cyan-300 font-normal">Spire Floor &amp; Bounce Pads</div>
                     </button>
-                    <button data-map="reactor" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-fuchsia-400">
+                    <button data-map="reactor" type="button" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-fuchsia-400">
                         <div>Void Reactor</div>
                         <div class="text-[10px] text-fuchsia-300 font-normal">Reactor Deck &amp; Catwalks</div>
                     </button>
-                    <button data-map="random" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-purple-500/40 text-purple-200 text-xs sm:text-sm font-bold text-left transition hover:border-purple-400">
+                    <button data-map="random" type="button" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-purple-500/40 text-purple-200 text-xs sm:text-sm font-bold text-left transition hover:border-purple-400">
                         <div class="flex items-center gap-1"><i class="ph-bold ph-shuffle"></i> Random Map</div>
                         <div class="text-[10px] text-purple-300 font-normal">Surprise Every Match</div>
                     </button>
@@ -357,18 +424,12 @@
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 border border-amber-400/50 text-amber-200 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
     <script>
-        // ============================================================
-        // CONFIG & WORLD DIMENSIONS
-        // ============================================================
         const WORLD_W = 1280;
         const WORLD_H = 560;
         const GRAVITY = 1750;
         const WIN_SCORE = 5;
         const ROUND_DURATION = 60;
 
-        // ============================================================
-        // WEAPONS
-        // ============================================================
         const WEAPONS = {
             pistol: { name: 'PISTOL', damage: 16, speed: 920, cooldown: 0.32, spread: 0.03, pellets: 1, recoil: 110, color: '#38bdf8', ammo: Infinity },
             shotgun: { name: 'SHOTGUN', damage: 13, speed: 860, cooldown: 0.72, spread: 0.16, pellets: 5, recoil: 320, color: '#f97316', ammo: 8 },
@@ -379,9 +440,6 @@
             rocket: { name: 'ROCKET', damage: 44, speed: 640, cooldown: 0.65, spread: 0.01, pellets: 1, recoil: 260, color: '#ef4444', ammo: 2, homing: true }
         };
 
-        // ============================================================
-        // MAPS (Every map includes a full-width solid floor at y: 485)
-        // ============================================================
         const MAPS = {
             citadel: {
                 name: 'Sky Citadel',
@@ -497,6 +555,60 @@
         let selectedMapOption = 'citadel';
         let currentMapKey = 'citadel';
 
+        const TEAM_OPTIONS = ['TEAM A', 'TEAM B', 'SOLO'];
+        let threePTeams = ['TEAM A', 'TEAM B', 'SOLO'];
+
+        function ensureMapFloor(map) {
+            if (!map) return;
+            if (!Array.isArray(map.platforms)) map.platforms = [];
+            const hasFloor = map.platforms.some(plat => plat && plat.y >= 480 && plat.w >= WORLD_W);
+            if (!hasFloor) {
+                map.platforms.unshift({ x: 0, y: 485, w: WORLD_W, h: 75 });
+            }
+        }
+
+        function update3PTeamUI() {
+            const l0 = document.getElementById('teamLabel0');
+            const l1 = document.getElementById('teamLabel1');
+            const l2 = document.getElementById('teamLabel2');
+            const badge = document.getElementById('threePMatchupBadge');
+            if (l0) l0.textContent = threePTeams[0];
+            if (l1) l1.textContent = threePTeams[1];
+            if (l2) l2.textContent = threePTeams[2];
+
+            if (badge) {
+                const counts = {};
+                threePTeams.forEach(t => {
+                    if (t === 'TEAM A' || t === 'TEAM B') counts[t] = (counts[t] || 0) + 1;
+                });
+                const teamSizes = Object.values(counts).sort((a, b) => b - a);
+                if (teamSizes[0] === 2) {
+                    badge.textContent = '2v1 TEAM DUEL';
+                } else {
+                    badge.textContent = '1v1v1 FFA';
+                }
+            }
+        }
+
+        function cycle3PTeam(idx) {
+            const curIdx = TEAM_OPTIONS.indexOf(threePTeams[idx]);
+            threePTeams[idx] = TEAM_OPTIONS[(curIdx + 1) % TEAM_OPTIONS.length];
+            update3PTeamUI();
+        }
+
+        function randomize3PTeams() {
+            const presets = [
+                ['TEAM A', 'TEAM B', 'SOLO'],
+                ['TEAM A', 'TEAM A', 'TEAM B'],
+                ['TEAM A', 'TEAM B', 'TEAM A'],
+                ['TEAM B', 'TEAM A', 'TEAM A'],
+                ['SOLO', 'TEAM A', 'TEAM B']
+            ];
+            threePTeams = presets[Math.floor(Math.random() * presets.length)].slice();
+            update3PTeamUI();
+            showToast('3P Teams randomized!');
+        }
+
         function pickRandomMapKey() {
             if (MAP_KEYS.length <= 1) return MAP_KEYS[0] || 'citadel';
             const candidates = MAP_KEYS.filter(k => k !== currentMapKey);
@@ -527,6 +639,7 @@
 
             const isRandom = option === 'random';
             const map = MAPS[isRandom ? 'citadel' : option] || MAPS.citadel;
+            ensureMapFloor(map);
 
             if (nameEl) nameEl.textContent = isRandom ? 'Random Map' : map.name;
             if (descEl) descEl.textContent = isRandom ? 'Automatically picks a different arena at the start of each match.' : map.desc;
@@ -607,25 +720,24 @@
 
         window.addEventListener('resize', resizeCanvas);
 
-        // ============================================================
-        // KEYBINDS (No up/down shooting options; includes grenade & melee)
-        // ============================================================
         const DEFAULT_KEYBINDS = {
             p1: { left: 'KeyA', right: 'KeyD', jump: 'KeyW', shoot: 'KeyF', grenade: 'KeyG', melee: 'KeyM', shield: 'KeyN', dash: 'Space', dodge: 'KeyS' },
-            p2: { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', shoot: 'Slash', grenade: 'Period', melee: 'KeyK', shield: 'KeyL', dash: 'Enter', dodge: 'ArrowDown' }
+            p2: { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', shoot: 'Slash', grenade: 'Period', melee: 'KeyK', shield: 'KeyL', dash: 'Enter', dodge: 'ArrowDown' },
+            p3: { left: 'KeyJ', right: 'SemiColon', jump: 'KeyI', shoot: 'KeyO', grenade: 'KeyP', melee: 'BracketLeft', shield: 'BracketRight', dash: 'ShiftRight', dodge: 'Quote' }
         };
         let keybinds = loadKeybinds();
         let listeningFor = null;
 
         function loadKeybinds() {
             try {
-                const raw = localStorage.getItem('stickman_keybinds_v3');
+                const raw = localStorage.getItem('stickman_keybinds_v4');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed.p1 && parsed.p2) {
                         return {
                             p1: { ...DEFAULT_KEYBINDS.p1, ...parsed.p1 },
-                            p2: { ...DEFAULT_KEYBINDS.p2, ...parsed.p2 }
+                            p2: { ...DEFAULT_KEYBINDS.p2, ...parsed.p2 },
+                            p3: { ...DEFAULT_KEYBINDS.p3, ...(parsed.p3 || {}) }
                         };
                     }
                 }
@@ -634,13 +746,18 @@
         }
 
         function saveKeybinds() {
-            try { localStorage.setItem('stickman_keybinds_v3', JSON.stringify(keybinds)); } catch (e) {}
+            try { localStorage.setItem('stickman_keybinds_v4', JSON.stringify(keybinds)); } catch (e) {}
         }
 
         function formatKeyCode(code) {
             if (!code) return '?';
             if (code === 'Space') return 'SPACE';
             if (code === 'Enter') return 'ENTER';
+            if (code === 'ShiftRight') return 'R-SHIFT';
+            if (code === 'SemiColon') return ';';
+            if (code === 'Quote') return "'";
+            if (code === 'BracketLeft') return '[';
+            if (code === 'BracketRight') return ']';
             if (code === 'ArrowLeft') return '←';
             if (code === 'ArrowRight') return '→';
             if (code === 'ArrowUp') return '↑';
@@ -652,9 +769,6 @@
             return code.replace('Left', ' L').replace('Right', ' R').toUpperCase();
         }
 
-        // ============================================================
-        // GAME STATE
-        // ============================================================
         const keys = new Set();
         const touchState = { left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false };
         let forceTouchPads = false;
@@ -679,9 +793,10 @@
         let particles = [];
         let crates = [];
 
-        function createPlayer(id, x, y, color, facing) {
+        function createPlayer(id, x, y, color, facing, team = 'SOLO') {
             return {
                 id,
+                team,
                 x, y,
                 vx: 0, vy: 0,
                 w: 28, h: 62,
@@ -716,9 +831,12 @@
             };
         }
 
-        // ============================================================
-        // SYNTHESIZER MUSIC (WEB AUDIO API)
-        // ============================================================
+        function areTeammates(pA, pB) {
+            if (!pA || !pB || pA.id === pB.id) return true;
+            if (game.mode !== '3p') return false;
+            return (pA.team === 'TEAM A' && pB.team === 'TEAM A') || (pA.team === 'TEAM B' && pB.team === 'TEAM B');
+        }
+
         let audioCtx = null;
         let musicInterval = null;
         let musicStep = 0;
@@ -782,19 +900,35 @@
             showToast(musicEnabled ? 'Music: ON' : 'Music: OFF');
         }
 
-        // ============================================================
-        // MATCH & ROUND FLOW
-        // ============================================================
-        function startMatch(mode, forcedMapKey = null) {
+        function startMatch(mode, forcedMapKey = null, forcedTeams = null) {
             initAudio();
             startMusicLoop();
+            if (Array.isArray(forcedTeams) && forcedTeams.length === 3) {
+                threePTeams = [...forcedTeams];
+                update3PTeamUI();
+            }
             game.mode = mode;
-            game.scores = [0, 0];
+            game.scores = mode === '3p' ? [0, 0, 0] : [0, 0];
             game.winner = -1;
             game.pendingDeath = null;
             currentMapKey = forcedMapKey || (selectedMapOption === 'random' ? pickRandomMapKey() : selectedMapOption);
+            if (!MAPS[currentMapKey]) currentMapKey = 'citadel';
+            ensureMapFloor(MAPS[currentMapKey]);
+
             document.getElementById('hudMapName').textContent = MAPS[currentMapKey].name.toUpperCase();
-            document.getElementById('p2Label').textContent = mode === 'bot' ? 'BOT' : (mode === 'online' ? 'P2 ONLINE' : 'P2');
+            const p3HudCard = document.getElementById('p3HudCard');
+            if (mode === '3p') {
+                document.getElementById('hudRoundInfo').textContent = '3P ARENA · FIRST TO 5';
+                document.getElementById('p2Label').textContent = `P2 (${threePTeams[1]})`;
+                const p3Lbl = document.getElementById('p3Label');
+                if (p3Lbl) p3Lbl.textContent = `P3 (${threePTeams[2]})`;
+                if (p3HudCard) p3HudCard.classList.remove('hidden');
+            } else {
+                document.getElementById('hudRoundInfo').textContent = 'FIRST TO 5';
+                document.getElementById('p2Label').textContent = mode === 'bot' ? 'BOT' : (mode === 'online' ? 'P2 ONLINE' : 'P2');
+                if (p3HudCard) p3HudCard.classList.add('hidden');
+            }
+
             document.getElementById('menuOverlay').classList.add('hidden');
             document.getElementById('pauseOverlay').classList.add('hidden');
             document.getElementById('winnerOverlay').classList.add('hidden');
@@ -805,11 +939,23 @@
         }
 
         function resetRound(bannerText = 'FIGHT!') {
-            const map = MAPS[currentMapKey];
-            players = [
-                createPlayer(0, map.spawns[0].x, map.spawns[0].y, '#38bdf8', 1),
-                createPlayer(1, map.spawns[1].x, map.spawns[1].y, '#fb7185', -1)
-            ];
+            const map = MAPS[currentMapKey] || MAPS.citadel;
+            ensureMapFloor(map);
+            if (game.mode === '3p') {
+                const t0 = threePTeams[0] === 'SOLO' ? 'P1' : threePTeams[0];
+                const t1 = threePTeams[1] === 'SOLO' ? 'P2' : threePTeams[1];
+                const t2 = threePTeams[2] === 'SOLO' ? 'P3' : threePTeams[2];
+                players = [
+                    createPlayer(0, 180, 415, '#38bdf8', 1, t0),
+                    createPlayer(1, 640, 225, '#fb7185', -1, t1),
+                    createPlayer(2, 1100, 415, '#facc15', -1, t2)
+                ];
+            } else {
+                players = [
+                    createPlayer(0, map.spawns[0].x, map.spawns[0].y, '#38bdf8', 1, 'P1'),
+                    createPlayer(1, map.spawns[1].x, map.spawns[1].y, '#fb7185', -1, 'P2')
+                ];
+            }
             bullets = [];
             grenades = [];
             particles = [];
@@ -823,18 +969,22 @@
         }
 
         function scoreRound(winnerIdx) {
+            if (!Array.isArray(game.scores)) game.scores = [0, 0];
+            while (game.scores.length <= winnerIdx) game.scores.push(0);
             game.scores[winnerIdx]++;
             game.shake = 14;
             if (game.scores[winnerIdx] >= WIN_SCORE) {
                 game.winner = winnerIdx;
                 game.state = 'winner';
-                const label = winnerIdx === 0 ? 'PLAYER 1 WINS!' : (game.mode === 'bot' ? 'BOT WINS!' : 'PLAYER 2 WINS!');
+                const label = winnerIdx === 0 ? 'PLAYER 1 WINS!' : (winnerIdx === 2 ? 'PLAYER 3 WINS!' : (game.mode === 'bot' ? 'BOT WINS!' : 'PLAYER 2 WINS!'));
                 document.getElementById('winnerTitle').textContent = label;
-                document.getElementById('winnerScore').textContent = `${game.scores[0]} - ${game.scores[1]}`;
+                document.getElementById('winnerScore').textContent = game.mode === '3p'
+                    ? `${game.scores[0]} - ${game.scores[1]} - ${game.scores[2] || 0}`
+                    : `${game.scores[0]} - ${game.scores[1]}`;
                 document.getElementById('winnerOverlay').classList.remove('hidden');
                 updateHUD();
             } else {
-                const msg = winnerIdx === 0 ? 'P1 SCORES!' : (game.mode === 'bot' ? 'BOT SCORES!' : 'P2 SCORES!');
+                const msg = winnerIdx === 0 ? 'P1 SCORES!' : (winnerIdx === 2 ? 'P3 SCORES!' : (game.mode === 'bot' ? 'BOT SCORES!' : 'P2 SCORES!'));
                 resetRound(msg);
             }
         }
@@ -919,7 +1069,8 @@
                         dodge: keys.has(kb1.dodge) || keys.has(kb2.dodge) || touchState.dodge
                     };
                 }
-                return net.remoteInput;
+                if (idx === 1) return net.remoteInput;
+                return getBotInputFor(idx);
             }
             if (idx === 0) {
                 const kb = keybinds.p1;
@@ -935,8 +1086,28 @@
                     dodge: keys.has(kb.dodge) || touchState.dodge
                 };
             }
-            if (game.mode === 'bot') {
-                return getBotInput();
+            if (idx === 1 && game.mode === 'bot') {
+                return getBotInputFor(1);
+            }
+            if (idx === 2) {
+                const kb3 = keybinds.p3 || DEFAULT_KEYBINDS.p3;
+                const hasP3Input = keys.has(kb3.left) || keys.has(kb3.right) || keys.has(kb3.jump) ||
+                    keys.has(kb3.shoot) || keys.has(kb3.grenade) || keys.has(kb3.melee) ||
+                    keys.has(kb3.shield) || keys.has(kb3.dash) || keys.has(kb3.dodge);
+                if (hasP3Input) {
+                    return {
+                        left: keys.has(kb3.left),
+                        right: keys.has(kb3.right),
+                        jump: keys.has(kb3.jump),
+                        shoot: keys.has(kb3.shoot),
+                        grenade: keys.has(kb3.grenade),
+                        melee: keys.has(kb3.melee),
+                        shield: keys.has(kb3.shield),
+                        dash: keys.has(kb3.dash),
+                        dodge: keys.has(kb3.dodge)
+                    };
+                }
+                return getBotInputFor(2);
             }
             const kb = keybinds.p2;
             return {
@@ -952,9 +1123,10 @@
             };
         }
 
-        function getBotInput() {
-            const bot = players[1];
-            const target = players[0];
+        function getBotInputFor(botIdx) {
+            const bot = players[botIdx];
+            const enemies = players.filter((pl, i) => i !== botIdx && !pl.dead && !areTeammates(bot, pl));
+            const target = enemies[0] || players.find((pl, i) => i !== botIdx && !pl.dead);
             if (!bot || !target) {
                 return { left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false };
             }
@@ -963,6 +1135,7 @@
             const dist = Math.hypot(dx, dy);
             const incomingBullet = bullets.some(b =>
                 b.owner !== bot.id &&
+                !areTeammates(bot, players[b.owner]) &&
                 Math.abs(b.y - bot.y) < 24 &&
                 Math.abs(b.x - bot.x) < 160 &&
                 ((b.vx > 0 && b.x < bot.x) || (b.vx < 0 && b.x > bot.x))
@@ -1071,9 +1244,10 @@
             spawnParticles(g.x, g.y, '#fb923c', 22, 340);
             spawnParticles(g.x, g.y, '#facc15', 14, 240);
             game.shake = Math.min(14, game.shake + 7);
+            const thrower = players[g.owner];
             for (let i = 0; i < players.length; i++) {
                 const p = players[i];
-                if (p.dead) continue;
+                if (p.dead || (thrower && i !== g.owner && areTeammates(thrower, p))) continue;
                 const dist = Math.hypot(p.x - g.x, p.y - g.y);
                 if (dist < 115 && p.shieldTimer <= 0) {
                     const dmg = Math.round(45 * (1 - dist / 145));
@@ -1081,7 +1255,10 @@
                     p.hitFlash = 0.14;
                     p.vx += (p.x >= g.x ? 1 : -1) * 260;
                     p.vy = Math.min(p.vy, -240);
-                    if (p.hp <= 0) triggerPlayerDeath(i, g.owner === i ? 1 - i : g.owner);
+                    if (p.hp <= 0) {
+                        const fallbackScorer = players.findIndex((pl, idx) => idx !== i && !areTeammates(p, pl));
+                        triggerPlayerDeath(i, g.owner === i ? (fallbackScorer >= 0 ? fallbackScorer : 0) : g.owner);
+                    }
                 }
             }
         }
@@ -1089,6 +1266,7 @@
         function updateGame(dt) {
             if (game.state !== 'playing') return;
             const map = MAPS[currentMapKey] || MAPS.citadel;
+            ensureMapFloor(map);
 
             if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 28);
             if (game.roundBannerTimer > 0) game.roundBannerTimer -= dt;
@@ -1129,13 +1307,11 @@
 
             game.roundTimer = Math.max(0, game.roundTimer - dt);
             if (game.roundTimer <= 0) {
-                if (players[0].hp > players[1].hp) {
-                    scoreRound(0);
-                } else if (players[1].hp > players[0].hp) {
-                    scoreRound(1);
-                } else {
-                    resetRound('TIME UP! DRAW!');
+                let bestIdx = 0;
+                for (let i = 1; i < players.length; i++) {
+                    if (players[i].hp > players[bestIdx].hp) bestIdx = i;
                 }
+                scoreRound(bestIdx);
                 return;
             }
 
@@ -1183,8 +1359,10 @@
                 }
 
                 if (p.meleeTimer > 0 && !p.meleeHitDone) {
-                    const target = players[1 - i];
-                    if (target && !target.dead) {
+                    for (let tIdx = 0; tIdx < players.length; tIdx++) {
+                        if (tIdx === i) continue;
+                        const target = players[tIdx];
+                        if (!target || target.dead || areTeammates(p, target)) continue;
                         const dx = target.x - p.x;
                         const dy = target.y - p.y;
                         if (Math.abs(dy) < 55 && Math.sign(dx || p.facing) === p.facing && Math.abs(dx) < 76) {
@@ -1195,7 +1373,8 @@
                             target.vy = Math.min(target.vy, -180);
                             game.shake = Math.min(12, game.shake + 5);
                             spawnParticles(target.x, target.y, '#f0abfc', 12, 240);
-                            if (target.hp <= 0) triggerPlayerDeath(1 - i, i);
+                            if (target.hp <= 0) triggerPlayerDeath(tIdx, i);
+                            break;
                         }
                     }
                 }
@@ -1294,7 +1473,8 @@
                 }
 
                 if (p.y > WORLD_H + 140) {
-                    triggerPlayerDeath(i, 1 - i);
+                    const fallbackScorer = players.findIndex((pl, idx) => idx !== i && !areTeammates(p, pl));
+                    triggerPlayerDeath(i, fallbackScorer >= 0 ? fallbackScorer : 0);
                     return;
                 }
             }
@@ -1347,8 +1527,10 @@
                     }
                 }
                 if (!hit) {
-                    for (const p of players) {
-                        if (!p.dead && p.id !== g.owner && Math.hypot(p.x - g.x, p.y - g.y) < 30) {
+                    const thrower = players[g.owner];
+                    for (let pIdx = 0; pIdx < players.length; pIdx++) {
+                        const p = players[pIdx];
+                        if (!p.dead && p.id !== g.owner && (!thrower || !areTeammates(thrower, p)) && Math.hypot(p.x - g.x, p.y - g.y) < 30) {
                             hit = true;
                             break;
                         }
@@ -1362,9 +1544,10 @@
 
             for (let i = bullets.length - 1; i >= 0; i--) {
                 const b = bullets[i];
+                const shooter = players[b.owner];
                 if (b.homing) {
-                    const target = players[1 - b.owner];
-                    if (target && !target.dead) {
+                    const target = players.find((pl, idx) => idx !== b.owner && !pl.dead && (!shooter || !areTeammates(shooter, pl)));
+                    if (target) {
                         const desired = Math.atan2(target.y - b.y, target.x - b.x);
                         const cur = Math.atan2(b.vy, b.vx);
                         let diff = desired - cur;
@@ -1400,12 +1583,14 @@
                     continue;
                 }
 
-                const target = players[1 - b.owner];
-                if (target && !target.dead) {
+                for (let tIdx = 0; tIdx < players.length; tIdx++) {
+                    if (tIdx === b.owner) continue;
+                    const target = players[tIdx];
+                    if (!target || target.dead || (shooter && areTeammates(shooter, target))) continue;
                     if (target.shieldTimer > 0 && Math.hypot(b.x - target.x, b.y - target.y) < 46) {
                         spawnParticles(b.x, b.y, '#818cf8', 8, 220);
                         bullets.splice(i, 1);
-                        continue;
+                        break;
                     }
                     if (Math.abs(b.x - target.x) < target.w / 2 + 8 && Math.abs(b.y - target.y) < target.h / 2 + 4) {
                         target.hp = Math.max(0, target.hp - b.damage);
@@ -1416,8 +1601,9 @@
                         bullets.splice(i, 1);
 
                         if (target.hp <= 0) {
-                            triggerPlayerDeath(1 - b.owner, b.owner);
+                            triggerPlayerDeath(tIdx, b.owner);
                         }
+                        break;
                     }
                 }
             }
@@ -1436,8 +1622,8 @@
 
         function updateHUD() {
             if (!players.length || players.length < 2) return;
-            document.getElementById('p1Score').textContent = game.scores[0];
-            document.getElementById('p2Score').textContent = game.scores[1];
+            document.getElementById('p1Score').textContent = game.scores[0] || 0;
+            document.getElementById('p2Score').textContent = game.scores[1] || 0;
             document.getElementById('p1HpBar').style.width = `${Math.max(0, players[0].hp)}%`;
             document.getElementById('p2HpBar').style.width = `${Math.max(0, players[1].hp)}%`;
             document.getElementById('p1DashBar').style.width = `${Math.max(0, (1 - players[0].dashCooldown / 1.6) * 100)}%`;
@@ -1466,6 +1652,29 @@
             if (p1GB) p1GB.textContent = `💣 ${players[0].grenadesLeft}`;
             if (p2GB) p2GB.textContent = `💣 ${players[1].grenadesLeft}`;
 
+            const p3HudCard = document.getElementById('p3HudCard');
+            if (players.length >= 3 && players[2]) {
+                if (p3HudCard) p3HudCard.classList.remove('hidden');
+                const p3ScoreEl = document.getElementById('p3Score');
+                const p3HpBar = document.getElementById('p3HpBar');
+                const p3DashBar = document.getElementById('p3DashBar');
+                const p3AmmoBar = document.getElementById('p3AmmoBar');
+                const p3ShieldBar = document.getElementById('p3ShieldBar');
+                const p3WeaponBadge = document.getElementById('p3WeaponBadge');
+                const p3GrenadeBadge = document.getElementById('p3GrenadeBadge');
+                const p3W = WEAPONS[players[2].weapon] || WEAPONS.pistol;
+                const p3Inf = !Number.isFinite(players[2].ammo);
+                if (p3ScoreEl) p3ScoreEl.textContent = game.scores[2] || 0;
+                if (p3HpBar) p3HpBar.style.width = `${Math.max(0, players[2].hp)}%`;
+                if (p3DashBar) p3DashBar.style.width = `${Math.max(0, (1 - players[2].dashCooldown / 1.6) * 100)}%`;
+                if (p3AmmoBar) p3AmmoBar.style.width = `${p3Inf ? 100 : Math.max(0, (players[2].ammo / p3W.ammo) * 100)}%`;
+                if (p3ShieldBar) p3ShieldBar.style.width = `${Math.max(0, players[2].shieldTimer > 0 ? (players[2].shieldTimer / 2.0) * 100 : (1 - players[2].shieldCooldown / 6.0) * 100)}%`;
+                if (p3WeaponBadge) p3WeaponBadge.textContent = p3Inf ? p3W.name : `${p3W.name} (${players[2].ammo})`;
+                if (p3GrenadeBadge) p3GrenadeBadge.textContent = `💣 ${players[2].grenadesLeft}`;
+            } else if (p3HudCard) {
+                p3HudCard.classList.add('hidden');
+            }
+
             const timerEl = document.getElementById('hudTimer');
             if (timerEl) {
                 const secs = Math.ceil(game.roundTimer);
@@ -1477,9 +1686,6 @@
             }
         }
 
-        // ============================================================
-        // RENDERING
-        // ============================================================
         function drawStickman(p) {
             ctx.save();
             const footY = p.y + p.h / 2;
@@ -1519,7 +1725,6 @@
                 ctx.lineTo(hipX, hipY);
                 ctx.stroke();
 
-                // Fluid walking/running leg kinematics with knee lift
                 const footBaselineY = 30;
                 const stride = isMoving ? 15 * (1 - d * 0.4) : 9;
                 const s1 = isMoving ? Math.sin(phase) : -0.6;
@@ -1547,22 +1752,18 @@
                 ctx.lineTo(f2x, f2y);
                 ctx.stroke();
 
-                // Arms: defensive raised hands when holding up the forcefield
                 if (p.shieldTimer > 0) {
                     ctx.save();
                     ctx.translate(shoulderX, shoulderY + 3);
                     ctx.scale(p.facing, 1);
                     ctx.beginPath();
-                    // Front arm extended forward & bent up bracing the shield
                     ctx.moveTo(0, 0);
                     ctx.lineTo(14, -4);
                     ctx.lineTo(22, -16);
-                    // Back arm raised defensively behind/beside it
                     ctx.moveTo(0, 2);
                     ctx.lineTo(10, 4);
                     ctx.lineTo(18, -9);
                     ctx.stroke();
-                    // Glowing energy palms
                     ctx.fillStyle = '#c7d2fe';
                     ctx.beginPath();
                     ctx.arc(22, -16, 3.5, 0, Math.PI * 2);
@@ -1573,13 +1774,11 @@
                     ctx.save();
                     ctx.translate(shoulderX, shoulderY + 4);
                     ctx.scale(p.facing, 1);
-                    // Back swinging arm while walking
                     const armSwing = isMoving ? Math.sin(phase + Math.PI) * 10 : -4;
                     ctx.beginPath();
                     ctx.moveTo(0, 0);
                     ctx.lineTo(armSwing, 12);
                     ctx.stroke();
-                    // Front weapon arm
                     ctx.beginPath();
                     ctx.moveTo(0, 0);
                     ctx.lineTo(13, -1);
@@ -1602,7 +1801,6 @@
                     ctx.restore();
                 }
 
-                // Glowing impenetrable forcefield dome
                 if (p.shieldTimer > 0) {
                     ctx.save();
                     ctx.strokeStyle = '#818cf8';
@@ -1612,6 +1810,15 @@
                     ctx.arc(0, 0, 44, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.stroke();
+                    ctx.restore();
+                }
+
+                if (game.mode === '3p' && p.team) {
+                    ctx.save();
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = p.color;
+                    ctx.fillText(`P${p.id + 1} · ${p.team}`, 0, headY - 16);
                     ctx.restore();
                 }
 
@@ -1642,6 +1849,7 @@
         function drawArena() {
             const { scale, offsetX, offsetY, vw, vh } = getWorldTransform();
             const map = MAPS[currentMapKey] || MAPS.citadel;
+            ensureMapFloor(map);
 
             const bgGrad = ctx.createLinearGradient(0, 0, 0, vh);
             bgGrad.addColorStop(0, map.skyTop);
@@ -1654,6 +1862,11 @@
             const shakeY = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
             ctx.translate(offsetX + shakeX, offsetY + shakeY);
             ctx.scale(scale, scale);
+
+            ctx.fillStyle = map.platFill || '#334155';
+            ctx.fillRect(0, 485, WORLD_W, 75);
+            ctx.fillStyle = map.platTop || '#38bdf8';
+            ctx.fillRect(0, 485, WORLD_W, 5);
 
             for (const plat of map.platforms) {
                 ctx.fillStyle = map.platFill;
@@ -1693,8 +1906,8 @@
             for (const p of players) drawStickman(p);
 
             if (players.length === 0 && map.spawns && map.spawns.length >= 2) {
-                drawStickman(createPlayer(0, map.spawns[0].x, map.spawns[0].y, '#38bdf8', 1));
-                drawStickman(createPlayer(1, map.spawns[1].x, map.spawns[1].y, '#fb7185', -1));
+                drawStickman(createPlayer(0, map.spawns[0].x, map.spawns[0].y, '#38bdf8', 1, 'P1'));
+                drawStickman(createPlayer(1, map.spawns[1].x, map.spawns[1].y, '#fb7185', -1, 'P2'));
             }
 
             for (const b of bullets) {
@@ -1773,14 +1986,12 @@
             ctx.restore();
         }
 
-        // ============================================================
-        // CONTROLS GUIDE & KEYBIND SETTINGS UI
-        // ============================================================
         function renderControlsGuide() {
             const grid = document.getElementById('controlsGuideGrid');
             if (!grid) return;
             const p1 = keybinds.p1;
             const p2 = keybinds.p2;
+            const p3 = keybinds.p3 || DEFAULT_KEYBINDS.p3;
             grid.innerHTML = `
                 <div class="bg-slate-950/60 border border-sky-500/25 rounded-xl p-2.5">
                     <div class="font-black text-sky-400 mb-1">PLAYER 1</div>
@@ -1808,6 +2019,19 @@
                         <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Dash: ${formatKeyCode(p2.dash)}</span>
                     </div>
                 </div>
+                <div class="sm:col-span-2 bg-slate-950/60 border border-amber-400/25 rounded-xl p-2.5">
+                    <div class="font-black text-amber-300 mb-1">PLAYER 3</div>
+                    <div class="flex flex-wrap gap-1.5 text-[11px]">
+                        <span class="px-1.5 py-0.5 rounded bg-slate-800">Move: ${formatKeyCode(p3.left)} / ${formatKeyCode(p3.right)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-800">Jump: ${formatKeyCode(p3.jump)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-800">Shoot: ${formatKeyCode(p3.shoot)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300">Grenade: ${formatKeyCode(p3.grenade)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300">Slash: ${formatKeyCode(p3.melee)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">Shield: ${formatKeyCode(p3.shield)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Dodge: ${formatKeyCode(p3.dodge)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Dash: ${formatKeyCode(p3.dash)}</span>
+                    </div>
+                </div>
             `;
         }
 
@@ -1825,16 +2049,16 @@
                 { key: 'dodge', label: 'Dodge (50% Height)' },
                 { key: 'dash', label: 'Dash' }
             ];
-            container.innerHTML = ['p1', 'p2'].map(pKey => `
+            container.innerHTML = ['p1', 'p2', 'p3'].map(pKey => `
                 <div class="bg-slate-950/60 border border-slate-700/80 rounded-2xl p-3 space-y-2">
-                    <div class="font-black text-xs ${pKey === 'p1' ? 'text-sky-400' : 'text-rose-400'} uppercase">
-                        ${pKey === 'p1' ? 'Player 1' : 'Player 2'}
+                    <div class="font-black text-xs ${pKey === 'p1' ? 'text-sky-400' : (pKey === 'p2' ? 'text-rose-400' : 'text-amber-300')} uppercase">
+                        ${pKey === 'p1' ? 'Player 1' : (pKey === 'p2' ? 'Player 2' : 'Player 3')}
                     </div>
                     ${actions.map(act => `
                         <div class="flex items-center justify-between gap-2 text-xs">
                             <span class="text-slate-300">${act.label}</span>
                             <button type="button" data-player="${pKey}" data-action="${act.key}" class="rebind-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-mono text-amber-300 text-[11px] min-w-[74px]">
-                                ${listeningFor && listeningFor.player === pKey && listeningFor.action === act.key ? 'PRESS KEY...' : formatKeyCode(keybinds[pKey][act.key])}
+                                ${listeningFor && listeningFor.player === pKey && listeningFor.action === act.key ? 'PRESS KEY...' : formatKeyCode((keybinds[pKey] || DEFAULT_KEYBINDS[pKey])[act.key])}
                             </button>
                         </div>
                     `).join('')}
@@ -1850,9 +2074,6 @@
             });
         }
 
-        // ============================================================
-        // ONLINE ROOM P2P NETWORKING
-        // ============================================================
         const net = {
             peer: null,
             conn: null,
@@ -1896,11 +2117,12 @@
             conn.on('data', (data) => {
                 if (!data || !data.type) return;
                 if (data.type === 'start') {
-                    startMatch('online', data.mapKey);
-                    showToast('Online Duel started!');
+                    startMatch(data.mode || 'online', data.mapKey, data.teams || null);
+                    showToast('Online match started!');
                 } else if (data.type === 'input' && role === 'host') {
                     net.remoteInput = data.input || net.remoteInput;
-                } else if (data.type === 'state' && role === 'guest' && game.mode === 'online') {
+                } else if (data.type === 'state' && role === 'guest') {
+                    if (data.mode && data.mode !== game.mode) game.mode = data.mode;
                     if (data.mapKey && data.mapKey !== currentMapKey && MAPS[data.mapKey]) {
                         currentMapKey = data.mapKey;
                         document.getElementById('hudMapName').textContent = MAPS[currentMapKey].name.toUpperCase();
@@ -1909,16 +2131,20 @@
                     if (typeof data.roundTimer === 'number') game.roundTimer = data.roundTimer;
                     if (typeof data.roundBannerTimer === 'number') game.roundBannerTimer = data.roundBannerTimer;
                     if (typeof data.roundBannerText === 'string') game.roundBannerText = data.roundBannerText;
-                    if (Array.isArray(data.players) && data.players.length === 2) {
-                        if (players.length !== 2) {
+                    if (Array.isArray(data.players) && data.players.length >= 2) {
+                        if (players.length !== data.players.length) {
                             const map = MAPS[currentMapKey] || MAPS.citadel;
-                            players = [
-                                createPlayer(0, map.spawns[0].x, map.spawns[0].y, '#38bdf8', 1),
-                                createPlayer(1, map.spawns[1].x, map.spawns[1].y, '#fb7185', -1)
-                            ];
+                            players = data.players.map((dp, idx) => createPlayer(
+                                idx,
+                                dp.x ?? (map.spawns[idx] ? map.spawns[idx].x : 400 + idx * 200),
+                                dp.y ?? 415,
+                                idx === 0 ? '#38bdf8' : (idx === 1 ? '#fb7185' : '#facc15'),
+                                idx === 0 ? 1 : -1,
+                                dp.team || 'SOLO'
+                            ));
                         }
-                        for (let i = 0; i < 2; i++) {
-                            if (data.players[i]) {
+                        for (let i = 0; i < data.players.length; i++) {
+                            if (data.players[i] && players[i]) {
                                 Object.assign(players[i], data.players[i]);
                                 if (players[i].ammo === -1 || players[i].ammo == null) {
                                     players[i].ammo = Infinity;
@@ -1940,9 +2166,9 @@
                     if (data.state === 'winner' && game.state !== 'winner') {
                         game.winner = data.winner;
                         game.state = 'winner';
-                        const label = data.winner === 0 ? 'PLAYER 1 WINS!' : 'PLAYER 2 WINS!';
+                        const label = data.winner === 0 ? 'PLAYER 1 WINS!' : (data.winner === 2 ? 'PLAYER 3 WINS!' : 'PLAYER 2 WINS!');
                         document.getElementById('winnerTitle').textContent = label;
-                        document.getElementById('winnerScore').textContent = `${game.scores[0]} - ${game.scores[1]}`;
+                        document.getElementById('winnerScore').textContent = game.scores.join(' - ');
                         document.getElementById('winnerOverlay').classList.remove('hidden');
                     }
                     updateHUD();
@@ -2018,24 +2244,27 @@
             }
             if (net.role === 'host') {
                 const mapKey = selectedMapOption === 'random' ? pickRandomMapKey() : selectedMapOption;
-                sendNet({ type: 'start', mapKey });
+                sendNet({ type: 'start', mode: 'online', mapKey });
                 startMatch('online', mapKey);
             } else {
                 showToast('Waiting for the room host to press START.');
             }
         });
 
-        document.getElementById('btnCopyCode')?.addEventListener('click', () => {
-            const inp = document.getElementById('roomCodeInput');
-            if (!inp || !inp.value) return;
-            inp.select();
-            document.execCommand('copy');
-            showToast('Room code copied!');
+        document.getElementById('btnStartOnline3P')?.addEventListener('click', () => {
+            if (!net.connected) {
+                showToast('Wait for your friend to connect first!');
+                return;
+            }
+            if (net.role === 'host') {
+                const mapKey = selectedMapOption === 'random' ? pickRandomMapKey() : selectedMapOption;
+                sendNet({ type: 'start', mode: '3p', mapKey, teams: [...threePTeams] });
+                startMatch('3p', mapKey, [...threePTeams]);
+            } else {
+                showToast('Waiting for the room host to press START 3P ONLINE DUEL.');
+            }
         });
 
-        // ============================================================
-        // UI BUTTONS, KEYBOARD & TOUCH LISTENERS
-        // ============================================================
         function updateTouchControlsVisibility() {
             const tc = document.getElementById('touchControls');
             if (!tc) return;
@@ -2091,7 +2320,12 @@
         }
 
         document.getElementById('btnStartLocal2P')?.addEventListener('click', () => startMatch('local'));
+        document.getElementById('btnStartLocal3P')?.addEventListener('click', () => startMatch('3p'));
         document.getElementById('btnStartBot')?.addEventListener('click', () => startMatch('bot'));
+        document.getElementById('btnCycleTeam0')?.addEventListener('click', () => cycle3PTeam(0));
+        document.getElementById('btnCycleTeam1')?.addEventListener('click', () => cycle3PTeam(1));
+        document.getElementById('btnCycleTeam2')?.addEventListener('click', () => cycle3PTeam(2));
+        document.getElementById('btnRandomizeTeams')?.addEventListener('click', randomize3PTeams);
 
         document.querySelectorAll('.map-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -2189,14 +2423,11 @@
             keys.delete(e.code);
         });
 
-        // ============================================================
-        // MAIN LOOP
-        // ============================================================
         let lastTime = performance.now();
         function loop(now) {
             const dt = Math.min(0.05, (now - lastTime) / 1000) * game.speed;
             lastTime = now;
-            if (game.mode === 'online' && net.conn && (net.connected || net.conn.open)) {
+            if ((game.mode === 'online' || game.mode === '3p') && net.conn && (net.connected || net.conn.open)) {
                 net.connected = true;
                 if (net.role === 'guest') {
                     if (now - net.lastSend > 25) {
@@ -2205,7 +2436,6 @@
                     }
                     if (game.state === 'playing') {
                         if (game.roundBannerTimer > 0) game.roundBannerTimer -= dt;
-                        // Extrapolate positions slightly between host updates so P2's screen stays fluid
                         for (const p of players) {
                             if (p && !p.dead) {
                                 p.x += (p.vx || 0) * dt * 0.45;
@@ -2228,9 +2458,10 @@
                     }
                 } else {
                     updateGame(dt);
-                    if (now - net.lastSend > 33 && players.length === 2) {
+                    if (now - net.lastSend > 33 && players.length >= 2) {
                         sendNet({
                             type: 'state',
+                            mode: game.mode,
                             mapKey: currentMapKey,
                             scores: game.scores,
                             roundTimer: game.roundTimer,
@@ -2239,7 +2470,7 @@
                             state: game.state,
                             winner: game.winner,
                             players: players.map(p => ({
-                                x: p.x, y: p.y, vx: p.vx, vy: p.vy, h: p.h,
+                                x: p.x, y: p.y, vx: p.vx, vy: p.vy, h: p.h, team: p.team,
                                 facing: p.facing, hp: p.hp, grounded: p.grounded,
                                 weapon: p.weapon, ammo: Number.isFinite(p.ammo) ? p.ammo : -1, grenadesLeft: p.grenadesLeft,
                                 meleeTimer: p.meleeTimer, shieldTimer: p.shieldTimer, shieldCooldown: p.shieldCooldown,
@@ -2263,6 +2494,8 @@
         }
 
         window.onload = function () {
+            Object.values(MAPS).forEach(ensureMapFloor);
+            update3PTeamUI();
             renderControlsGuide();
             highlightSelectedMapBtn(selectedMapOption);
             updateMapPreview(selectedMapOption);
