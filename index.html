@@ -236,6 +236,9 @@
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5">
+                        <button id="btnPreset2v1Me" type="button" class="btn-arcade px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold flex items-center gap-1">
+                            <i class="ph-bold ph-shield-warning"></i> 2v1 VS ME
+                        </button>
                         <button id="btnRandomizeTeams" type="button" class="btn-arcade px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-bold flex items-center gap-1">
                             <i class="ph-bold ph-shuffle"></i> RANDOMIZE TEAMS
                         </button>
@@ -607,6 +610,12 @@
             threePTeams = presets[Math.floor(Math.random() * presets.length)].slice();
             update3PTeamUI();
             showToast('3P Teams randomized!');
+        }
+
+        function set2v1AgainstMe() {
+            threePTeams = ['SOLO', 'TEAM B', 'TEAM B'];
+            update3PTeamUI();
+            showToast('2v1 set: P2 & P3 teamed up against P1!');
         }
 
         function pickRandomMapKey() {
@@ -1091,23 +1100,17 @@
             }
             if (idx === 2) {
                 const kb3 = keybinds.p3 || DEFAULT_KEYBINDS.p3;
-                const hasP3Input = keys.has(kb3.left) || keys.has(kb3.right) || keys.has(kb3.jump) ||
-                    keys.has(kb3.shoot) || keys.has(kb3.grenade) || keys.has(kb3.melee) ||
-                    keys.has(kb3.shield) || keys.has(kb3.dash) || keys.has(kb3.dodge);
-                if (hasP3Input) {
-                    return {
-                        left: keys.has(kb3.left),
-                        right: keys.has(kb3.right),
-                        jump: keys.has(kb3.jump),
-                        shoot: keys.has(kb3.shoot),
-                        grenade: keys.has(kb3.grenade),
-                        melee: keys.has(kb3.melee),
-                        shield: keys.has(kb3.shield),
-                        dash: keys.has(kb3.dash),
-                        dodge: keys.has(kb3.dodge)
-                    };
-                }
-                return getBotInputFor(2);
+                return {
+                    left: keys.has(kb3.left),
+                    right: keys.has(kb3.right),
+                    jump: keys.has(kb3.jump),
+                    shoot: keys.has(kb3.shoot),
+                    grenade: keys.has(kb3.grenade),
+                    melee: keys.has(kb3.melee),
+                    shield: keys.has(kb3.shield),
+                    dash: keys.has(kb3.dash),
+                    dodge: keys.has(kb3.dodge)
+                };
             }
             const kb = keybinds.p2;
             return {
@@ -2325,6 +2328,7 @@
         document.getElementById('btnCycleTeam0')?.addEventListener('click', () => cycle3PTeam(0));
         document.getElementById('btnCycleTeam1')?.addEventListener('click', () => cycle3PTeam(1));
         document.getElementById('btnCycleTeam2')?.addEventListener('click', () => cycle3PTeam(2));
+        document.getElementById('btnPreset2v1Me')?.addEventListener('click', set2v1AgainstMe);
         document.getElementById('btnRandomizeTeams')?.addEventListener('click', randomize3PTeams);
 
         document.querySelectorAll('.map-btn').forEach(btn => {
