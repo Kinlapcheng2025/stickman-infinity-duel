@@ -163,34 +163,37 @@
             </div>
 
             <!-- Game Modes -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <!-- 2P Local -->
-                <div class="bg-slate-900/80 border border-sky-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-2 text-sky-400 font-black text-sm">
-                            <i class="ph-bold ph-users text-lg"></i> 2P LOCAL
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                <!-- Left Column: 2P Local & VS Bot stacked compactly -->
+                <div class="flex flex-col gap-3">
+                    <!-- 2P Local -->
+                    <div class="bg-slate-900/80 border border-sky-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-sky-400 font-black text-sm">
+                                <i class="ph-bold ph-users text-lg"></i> 2P LOCAL
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">Same keyboard duel against a friend or family member.</p>
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-1">Same keyboard duel against a friend or family member.</p>
+                        <button id="btnStartLocal2P" type="button" class="btn-arcade mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-slate-950 font-black text-sm shadow-lg">
+                            PLAY 2P LOCAL
+                        </button>
                     </div>
-                    <button id="btnStartLocal2P" type="button" class="btn-arcade mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-slate-950 font-black text-sm shadow-lg">
-                        PLAY 2P LOCAL
-                    </button>
+
+                    <!-- VS Bot AI -->
+                    <div class="bg-slate-900/80 border border-rose-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 text-rose-400 font-black text-sm">
+                                <i class="ph-bold ph-robot text-lg"></i> VS BOT AI
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">Solo practice against a smart dodging stickman bot.</p>
+                        </div>
+                        <button id="btnStartBot" type="button" class="btn-arcade mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black text-sm shadow-lg">
+                            PLAY VS BOT
+                        </button>
+                    </div>
                 </div>
 
-                <!-- VS Bot AI -->
-                <div class="bg-slate-900/80 border border-rose-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center gap-2 text-rose-400 font-black text-sm">
-                            <i class="ph-bold ph-robot text-lg"></i> VS BOT AI
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1">Solo practice against a smart dodging stickman bot.</p>
-                    </div>
-                    <button id="btnStartBot" type="button" class="btn-arcade mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black text-sm shadow-lg">
-                        PLAY VS BOT
-                    </button>
-                </div>
-
-                <!-- Online Room -->
+                <!-- Right Column: Online Room -->
                 <div class="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between">
@@ -220,6 +223,34 @@
                     <button id="btnStartOnline3P" type="button" class="btn-arcade mt-1.5 w-full py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow-lg flex items-center justify-center gap-1">
                         <i class="ph-bold ph-users-three"></i> START 3P ONLINE DUEL
                     </button>
+                    <div class="mt-2 pt-2 border-t border-slate-700/70 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-black uppercase text-slate-300">
+                            <span>Online Teams</span>
+                            <span id="onlineMatchupBadge" class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">1v1v1 FFA</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1">
+                            <button id="btnOnlineTeam0" type="button" class="btn-arcade py-1 px-1 rounded-lg bg-slate-950/80 border border-sky-500/40 text-center">
+                                <div class="text-[9px] font-black text-sky-400">P1</div>
+                                <div id="onlineTeamLabel0" class="text-[9px] font-bold text-white leading-tight">TEAM A</div>
+                            </button>
+                            <button id="btnOnlineTeam1" type="button" class="btn-arcade py-1 px-1 rounded-lg bg-slate-950/80 border border-rose-500/40 text-center">
+                                <div class="text-[9px] font-black text-rose-400">P2</div>
+                                <div id="onlineTeamLabel1" class="text-[9px] font-bold text-white leading-tight">TEAM B</div>
+                            </button>
+                            <button id="btnOnlineTeam2" type="button" class="btn-arcade py-1 px-1 rounded-lg bg-slate-950/80 border border-amber-400/40 text-center">
+                                <div class="text-[9px] font-black text-amber-300">P3</div>
+                                <div id="onlineTeamLabel2" class="text-[9px] font-bold text-white leading-tight">SOLO</div>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1">
+                            <button id="btnOnlineFFA" type="button" class="btn-arcade py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[9px] font-black text-amber-200">
+                                FFA (1v1v1)
+                            </button>
+                            <button id="btnOnlineRandTeams" type="button" class="btn-arcade py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-[9px] font-black text-purple-200">
+                                RANDOM
+                            </button>
+                        </div>
+                    </div>
                     <div id="netStatusText" class="text-[10px] text-slate-400 mt-1.5 text-center truncate">Ready for P2P Room</div>
                 </div>
             </div>
@@ -574,22 +605,31 @@
             const l0 = document.getElementById('teamLabel0');
             const l1 = document.getElementById('teamLabel1');
             const l2 = document.getElementById('teamLabel2');
+            const ol0 = document.getElementById('onlineTeamLabel0');
+            const ol1 = document.getElementById('onlineTeamLabel1');
+            const ol2 = document.getElementById('onlineTeamLabel2');
             const badge = document.getElementById('threePMatchupBadge');
+            const onlineBadge = document.getElementById('onlineMatchupBadge');
             if (l0) l0.textContent = threePTeams[0];
             if (l1) l1.textContent = threePTeams[1];
             if (l2) l2.textContent = threePTeams[2];
+            if (ol0) ol0.textContent = threePTeams[0];
+            if (ol1) ol1.textContent = threePTeams[1];
+            if (ol2) ol2.textContent = threePTeams[2];
 
-            if (badge) {
-                const counts = {};
-                threePTeams.forEach(t => {
-                    if (t === 'TEAM A' || t === 'TEAM B') counts[t] = (counts[t] || 0) + 1;
-                });
-                const teamSizes = Object.values(counts).sort((a, b) => b - a);
-                if (teamSizes[0] === 2) {
-                    badge.textContent = '2v1 TEAM DUEL';
-                } else {
-                    badge.textContent = '1v1v1 FFA';
-                }
+            const counts = {};
+            threePTeams.forEach(t => {
+                if (t === 'TEAM A' || t === 'TEAM B') counts[t] = (counts[t] || 0) + 1;
+            });
+            const teamSizes = Object.values(counts).sort((a, b) => b - a);
+            const label = teamSizes[0] === 2 ? '2v1 TEAM DUEL' : '1v1v1 FFA';
+            if (badge) badge.textContent = label;
+            if (onlineBadge) onlineBadge.textContent = label;
+        }
+
+        function broadcastTeams() {
+            if (net.role === 'host' && net.conns && net.conns.length > 0) {
+                sendNet({ type: 'teams', teams: [...threePTeams] });
             }
         }
 
@@ -597,6 +637,14 @@
             const curIdx = TEAM_OPTIONS.indexOf(threePTeams[idx]);
             threePTeams[idx] = TEAM_OPTIONS[(curIdx + 1) % TEAM_OPTIONS.length];
             update3PTeamUI();
+            broadcastTeams();
+        }
+
+        function setFFA() {
+            threePTeams = ['SOLO', 'SOLO', 'SOLO'];
+            update3PTeamUI();
+            broadcastTeams();
+            showToast('Free-For-All (1v1v1) selected!');
         }
 
         function randomize3PTeams() {
@@ -609,12 +657,14 @@
             ];
             threePTeams = presets[Math.floor(Math.random() * presets.length)].slice();
             update3PTeamUI();
+            broadcastTeams();
             showToast('3P Teams randomized!');
         }
 
         function set2v1AgainstMe() {
             threePTeams = ['SOLO', 'TEAM B', 'TEAM B'];
             update3PTeamUI();
+            broadcastTeams();
             showToast('2v1 set: P2 & P3 teamed up against P1!');
         }
 
@@ -836,7 +886,8 @@
                 dead: false,
                 deathTimer: 0,
                 deathAngle: 0,
-                deathSpin: 0
+                deathSpin: 0,
+                deathAlpha: 1
             };
         }
 
@@ -1061,9 +1112,9 @@
         }
 
         function getPlayerInput(idx) {
-            if (game.mode === 'online') {
-                const isLocal = (net.role === 'host' && idx === 0) || (net.role === 'guest' && idx === 1);
-                if (isLocal) {
+            if (game.mode === 'online' || (game.mode === '3p' && net.role !== 'none' && net.connected)) {
+                const myIdx = net.role === 'host' ? 0 : (net.playerIdx || 1);
+                if (idx === myIdx) {
                     const kb1 = keybinds.p1;
                     const kb2 = keybinds.p2;
                     return {
@@ -1078,8 +1129,10 @@
                         dodge: keys.has(kb1.dodge) || keys.has(kb2.dodge) || touchState.dodge
                     };
                 }
-                if (idx === 1) return net.remoteInput;
-                return getBotInputFor(idx);
+                if (net.remoteInputs && net.remoteInputs[idx]) {
+                    return net.remoteInputs[idx];
+                }
+                return { left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false };
             }
             if (idx === 0) {
                 const kb = keybinds.p1;
@@ -1224,7 +1277,6 @@
         }
 
         function triggerPlayerDeath(victimIdx, scorerIdx) {
-            if (game.pendingDeath) return;
             const v = players[victimIdx];
             if (!v || v.dead) return;
             v.dead = true;
@@ -1234,8 +1286,29 @@
             v.vx = (scorerIdx === 0 ? 1 : -1) * 260;
             v.deathAngle = 0;
             v.deathSpin = (scorerIdx === 0 ? 1 : -1) * 7.5;
+            v.deathTimer = 2.0;
+            v.deathAlpha = 1;
             game.shake = 16;
             spawnParticles(v.x, v.y, v.color, 28, 380);
+
+            if (game.mode === '3p') {
+                const alive = players.filter(p => !p.dead);
+                let roundOver = alive.length <= 1;
+                if (!roundOver && alive.length === 2 && areTeammates(alive[0], alive[1])) {
+                    roundOver = true;
+                }
+                if (roundOver && !game.pendingDeath) {
+                    const winnerIdx = alive.length > 0 ? alive[0].id : scorerIdx;
+                    game.pendingDeath = {
+                        victimIdx,
+                        scorerIdx: winnerIdx,
+                        timer: 2.2
+                    };
+                }
+                return;
+            }
+
+            if (game.pendingDeath) return;
             game.pendingDeath = {
                 victimIdx,
                 scorerIdx,
@@ -1334,7 +1407,25 @@
 
             for (let i = 0; i < players.length; i++) {
                 const p = players[i];
-                if (p.dead) continue;
+                if (p.dead) {
+                    p.deathTimer = Math.max(0, (p.deathTimer || 0) - dt);
+                    p.deathAlpha = Math.max(0, (p.deathAlpha ?? 1) - dt * 0.55);
+                    if (p.deathAlpha > 0) {
+                        p.vy += GRAVITY * 0.7 * dt;
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+                        p.deathAngle += p.deathSpin * dt;
+                        for (const plat of map.platforms) {
+                            if (p.vy >= 0 && p.x > plat.x && p.x < plat.x + plat.w && p.y + 16 >= plat.y && p.y <= plat.y + 24) {
+                                p.y = plat.y - 16;
+                                p.vy *= -0.3;
+                                p.vx *= 0.8;
+                                p.deathSpin *= 0.75;
+                            }
+                        }
+                    }
+                    continue;
+                }
                 const inp = getPlayerInput(i);
 
                 if (p.fireCooldown > 0) p.fireCooldown -= dt;
@@ -1690,7 +1781,11 @@
         }
 
         function drawStickman(p) {
+            if (p.dead && (p.deathAlpha ?? 1) <= 0.02) return;
             ctx.save();
+            if (p.dead) {
+                ctx.globalAlpha = Math.max(0, p.deathAlpha ?? 1);
+            }
             const footY = p.y + p.h / 2;
             const d = p.dodgeAnim || 0;
 
@@ -2077,13 +2172,17 @@
             });
         }
 
+        const EMPTY_INPUT = () => ({ left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false });
         const net = {
             peer: null,
             conn: null,
+            conns: [],
             role: 'none',
+            playerIdx: 0,
             room: '',
             connected: false,
-            remoteInput: { left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false },
+            remoteInput: EMPTY_INPUT(),
+            remoteInputs: { 1: EMPTY_INPUT(), 2: EMPTY_INPUT() },
             lastSend: 0
         };
 
@@ -2095,23 +2194,44 @@
         }
 
         function cleanupPeer() {
-            try { if (net.conn) net.conn.close(); } catch (e) {}
+            try {
+                for (const c of (net.conns || [])) {
+                    try { c.close(); } catch (e) {}
+                }
+                if (net.conn) net.conn.close();
+            } catch (e) {}
             try { if (net.peer) net.peer.destroy(); } catch (e) {}
             net.conn = null;
+            net.conns = [];
             net.peer = null;
             net.connected = false;
             net.role = 'none';
-            net.remoteInput = { left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false };
+            net.playerIdx = 0;
+            net.remoteInput = EMPTY_INPUT();
+            net.remoteInputs = { 1: EMPTY_INPUT(), 2: EMPTY_INPUT() };
         }
 
         function setupConnHandlers(conn, role) {
-            net.conn = conn;
-            net.role = role;
+            if (role === 'host') {
+                // Assign first guest as P2 (1) and second guest as P3 (2)
+                const used = new Set(net.conns.map(c => c._playerIdx));
+                let assignedIdx = !used.has(1) ? 1 : (!used.has(2) ? 2 : 2);
+                conn._playerIdx = assignedIdx;
+                if (!net.conns.includes(conn)) net.conns.push(conn);
+                net.conn = conn;
+                net.role = 'host';
+            } else {
+                net.conn = conn;
+                net.role = 'guest';
+            }
+
             conn.on('open', () => {
                 net.connected = true;
                 if (role === 'host') {
-                    setNetStatus('Friend joined ' + net.room + '! Click START.', 'bg-emerald-400');
-                    showToast('Friend connected! Press START ONLINE DUEL.');
+                    const pCount = 1 + net.conns.length;
+                    try { conn.send({ type: 'welcome', playerIdx: conn._playerIdx }); } catch (e) {}
+                    setNetStatus(`${pCount}/3 players in ${net.room}! Click START.`, 'bg-emerald-400');
+                    showToast(`Player ${conn._playerIdx + 1} joined! (${pCount}/3 in room)`);
                 } else {
                     setNetStatus('Connected to ' + net.room + '! Waiting for host...', 'bg-emerald-400');
                     showToast('Connected! Waiting for host to start...');
@@ -2119,11 +2239,26 @@
             });
             conn.on('data', (data) => {
                 if (!data || !data.type) return;
-                if (data.type === 'start') {
+                if (data.type === 'welcome' && role === 'guest') {
+                    if (typeof data.playerIdx === 'number') {
+                        net.playerIdx = data.playerIdx;
+                        setNetStatus(`Joined ${net.room} as P${net.playerIdx + 1}! Waiting...`, 'bg-emerald-400');
+                        showToast(`You are Player ${net.playerIdx + 1}!`);
+                    }
+                    if (Array.isArray(data.teams) && data.teams.length === 3) {
+                        threePTeams = [...data.teams];
+                        update3PTeamUI();
+                    }
+                } else if (data.type === 'teams' && Array.isArray(data.teams) && data.teams.length === 3) {
+                    threePTeams = [...data.teams];
+                    update3PTeamUI();
+                } else if (data.type === 'start') {
                     startMatch(data.mode || 'online', data.mapKey, data.teams || null);
-                    showToast('Online match started!');
+                    showToast(`Online match started! You are P${(net.playerIdx || 1) + 1}`);
                 } else if (data.type === 'input' && role === 'host') {
-                    net.remoteInput = data.input || net.remoteInput;
+                    const fromIdx = typeof data.playerIdx === 'number' ? data.playerIdx : (conn._playerIdx || 1);
+                    net.remoteInputs[fromIdx] = data.input || EMPTY_INPUT();
+                    if (fromIdx === 1) net.remoteInput = net.remoteInputs[1];
                 } else if (data.type === 'state' && role === 'guest') {
                     if (data.mode && data.mode !== game.mode) game.mode = data.mode;
                     if (data.mapKey && data.mapKey !== currentMapKey && MAPS[data.mapKey]) {
@@ -2177,15 +2312,29 @@
                     updateHUD();
                 }
             });
-            conn.on('close', () => {
-                net.connected = false;
-                setNetStatus('Disconnected from peer', 'bg-rose-400');
-                showToast('Friend disconnected.');
+            conn.on('open', () => {
+                net.connected = true;
+                if (role === 'host') {
+                    const pCount = 1 + net.conns.length;
+                    try { conn.send({ type: 'welcome', playerIdx: conn._playerIdx, teams: [...threePTeams] }); } catch (e) {}
+                    setNetStatus(`${pCount}/3 players in ${net.room}! Click START.`, 'bg-emerald-400');
+                    showToast(`Player ${conn._playerIdx + 1} joined! (${pCount}/3 in room)`);
+                } else {
+                    net.connected = false;
+                    setNetStatus('Disconnected from peer', 'bg-rose-400');
+                    showToast('Disconnected from host.');
+                }
             });
         }
 
         function sendNet(payload) {
-            if (net.conn && net.connected && net.conn.open) {
+            if (net.role === 'host') {
+                for (const c of net.conns) {
+                    if (c && c.open) {
+                        try { c.send(payload); } catch (e) {}
+                    }
+                }
+            } else if (net.conn && net.connected && net.conn.open) {
                 try { net.conn.send(payload); } catch (e) {}
             }
         }
@@ -2328,6 +2477,11 @@
         document.getElementById('btnCycleTeam0')?.addEventListener('click', () => cycle3PTeam(0));
         document.getElementById('btnCycleTeam1')?.addEventListener('click', () => cycle3PTeam(1));
         document.getElementById('btnCycleTeam2')?.addEventListener('click', () => cycle3PTeam(2));
+        document.getElementById('btnOnlineTeam0')?.addEventListener('click', () => cycle3PTeam(0));
+        document.getElementById('btnOnlineTeam1')?.addEventListener('click', () => cycle3PTeam(1));
+        document.getElementById('btnOnlineTeam2')?.addEventListener('click', () => cycle3PTeam(2));
+        document.getElementById('btnOnlineFFA')?.addEventListener('click', setFFA);
+        document.getElementById('btnOnlineRandTeams')?.addEventListener('click', randomize3PTeams);
         document.getElementById('btnPreset2v1Me')?.addEventListener('click', set2v1AgainstMe);
         document.getElementById('btnRandomizeTeams')?.addEventListener('click', randomize3PTeams);
 
@@ -2431,11 +2585,15 @@
         function loop(now) {
             const dt = Math.min(0.05, (now - lastTime) / 1000) * game.speed;
             lastTime = now;
-            if ((game.mode === 'online' || game.mode === '3p') && net.conn && (net.connected || net.conn.open)) {
+            const hasActiveConn = net.role === 'host'
+                ? (net.conns && net.conns.some(c => c && c.open))
+                : (net.conn && (net.connected || net.conn.open));
+            if ((game.mode === 'online' || game.mode === '3p') && hasActiveConn) {
                 net.connected = true;
                 if (net.role === 'guest') {
                     if (now - net.lastSend > 25) {
-                        sendNet({ type: 'input', input: getPlayerInput(1) });
+                        const myIdx = net.playerIdx || 1;
+                        sendNet({ type: 'input', playerIdx: myIdx, input: getPlayerInput(myIdx) });
                         net.lastSend = now;
                     }
                     if (game.state === 'playing') {
@@ -2480,7 +2638,7 @@
                                 meleeTimer: p.meleeTimer, shieldTimer: p.shieldTimer, shieldCooldown: p.shieldCooldown,
                                 dodgeAnim: p.dodgeAnim,
                                 dashCooldown: p.dashCooldown, hitFlash: p.hitFlash, runPhase: p.runPhase,
-                                dead: p.dead, deathTimer: p.deathTimer, deathAngle: p.deathAngle
+                                dead: p.dead, deathTimer: p.deathTimer, deathAngle: p.deathAngle, deathAlpha: p.deathAlpha
                             })),
                             bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, color: b.color, r: b.r, homing: b.homing })),
                             grenades: grenades.map(g => ({ x: g.x, y: g.y, r: g.r })),
