@@ -905,17 +905,18 @@
             if (game.mode === 'online') {
                 const isLocal = (net.role === 'host' && idx === 0) || (net.role === 'guest' && idx === 1);
                 if (isLocal) {
-                    const kb = keybinds.p1;
+                    const kb1 = keybinds.p1;
+                    const kb2 = keybinds.p2;
                     return {
-                        left: keys.has(kb.left) || touchState.left,
-                        right: keys.has(kb.right) || touchState.right,
-                        jump: keys.has(kb.jump) || touchState.jump,
-                        shoot: keys.has(kb.shoot) || touchState.shoot,
-                        grenade: keys.has(kb.grenade) || touchState.grenade,
-                        melee: keys.has(kb.melee) || touchState.melee,
-                        shield: keys.has(kb.shield) || touchState.shield,
-                        dash: keys.has(kb.dash) || touchState.dash,
-                        dodge: keys.has(kb.dodge) || touchState.dodge
+                        left: keys.has(kb1.left) || keys.has(kb2.left) || touchState.left,
+                        right: keys.has(kb1.right) || keys.has(kb2.right) || touchState.right,
+                        jump: keys.has(kb1.jump) || keys.has(kb2.jump) || touchState.jump,
+                        shoot: keys.has(kb1.shoot) || keys.has(kb2.shoot) || touchState.shoot,
+                        grenade: keys.has(kb1.grenade) || keys.has(kb2.grenade) || touchState.grenade,
+                        melee: keys.has(kb1.melee) || keys.has(kb2.melee) || touchState.melee,
+                        shield: keys.has(kb1.shield) || keys.has(kb2.shield) || touchState.shield,
+                        dash: keys.has(kb1.dash) || keys.has(kb2.dash) || touchState.dash,
+                        dodge: keys.has(kb1.dodge) || keys.has(kb2.dodge) || touchState.dodge
                     };
                 }
                 return net.remoteInput;
@@ -934,7 +935,9 @@
                     dodge: keys.has(kb.dodge) || touchState.dodge
                 };
             }
-            if (game.mode === 'bot') return getBotInput();
+            if (game.mode === 'bot') {
+                return getBotInput();
+            }
             const kb = keybinds.p2;
             return {
                 left: keys.has(kb.left),
@@ -952,7 +955,7 @@
         function getBotInput() {
             const bot = players[1];
             const target = players[0];
-            if (!bot || !target || bot.dead || target.dead) {
+            if (!bot || !target) {
                 return { left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false };
             }
             const dx = target.x - bot.x;
@@ -960,20 +963,20 @@
             const dist = Math.hypot(dx, dy);
             const incomingBullet = bullets.some(b =>
                 b.owner !== bot.id &&
-                Math.abs(b.y - bot.y) < 28 &&
-                Math.abs(b.x - bot.x) < 150 &&
+                Math.abs(b.y - bot.y) < 24 &&
+                Math.abs(b.x - bot.x) < 160 &&
                 ((b.vx > 0 && b.x < bot.x) || (b.vx < 0 && b.x > bot.x))
             );
             return {
-                left: dx < -180 || (dist < 140 && dx > 0),
-                right: dx > 180 || (dist < 140 && dx < 0),
+                left: dx < -180 || (dist < 150 && dx > 0),
+                right: dx > 180 || (dist < 150 && dx < 0),
                 jump: dy < -60 && Math.random() < 0.08,
-                shoot: Math.abs(dy) < 95,
-                grenade: bot.grenadesLeft > 0 && dist > 180 && dist < 480 && Math.random() < 0.008,
-                melee: dist < 75 && Math.abs(dy) < 48,
+                shoot: Math.abs(dy) < 95 && bot.shieldTimer <= 0,
+                grenade: dist > 160 && dist < 460 && bot.grenadesLeft > 0 && bot.grenadeCooldown <= 0 && Math.random() < 0.015,
+                melee: dist < 68 && Math.abs(dy) < 48 && bot.meleeCooldown <= 0,
                 shield: incomingBullet && bot.shieldCooldown <= 0 && Math.random() < 0.35,
                 dash: Math.random() < 0.008 && dist > 120,
-                dodge: incomingBullet && bot.dodgeCooldown <= 0
+                dodge: incomingBullet && bot.dodgeCooldown <= 0 && Math.random() < 0.25
             };
         }
 
@@ -991,19 +994,6 @@
                     size: 2 + Math.random() * 3
                 });
             }
-        }
-
-        function triggerPlayerDeath(victimIdx, scorerIdx) {
-            const v = players[victimIdx];
-            if (!v || v.dead) return;
-            v.dead = true;
-            v.hp = 0;
-            v.deathTimer = 3.0;
-            v.deathSpin = (Math.random() < 0.5 ? -1 : 1) * 7.5;
-            v.vy = -380;
-            v.vx = (victimIdx === 0 ? -1 : 1) * 160;
-            game.pendingDeath = { victimIdx, scorerIdx, timer: 3.0 };
-            spawnParticles(v.x, v.y, v.color, 26, 340);
         }
 
         function fireWeapon(p) {
@@ -1024,8 +1014,8 @@
                     damage: w.damage,
                     color: w.color,
                     r: w.homing ? 7 : 4.5,
-                    homing: !!w.homing,
-                    life: w.homing ? 3.2 : 1.6
+                    homing: Boolean(w.homing),
+                    life: w.homing ? 2.8 : 1.4
                 });
             }
 
@@ -1044,16 +1034,37 @@
         function throwGrenade(p) {
             if (p.grenadesLeft <= 0 || p.grenadeCooldown > 0) return;
             p.grenadesLeft--;
-            p.grenadeCooldown = 0.55;
+            p.grenadeCooldown = 0.65;
             grenades.push({
                 x: p.x + p.facing * 20,
-                y: p.y - 16,
-                vx: p.facing * 520 + p.vx * 0.2,
-                vy: -420,
+                y: p.y - 14,
+                vx: p.facing * 540 + p.vx * 0.35,
+                vy: -360,
                 r: 7,
                 owner: p.id,
-                life: 3.5
+                life: 3.0
             });
+            spawnParticles(p.x + p.facing * 18, p.y - 14, '#fb923c', 5, 120);
+        }
+
+        function triggerPlayerDeath(victimIdx, scorerIdx) {
+            if (game.pendingDeath) return;
+            const v = players[victimIdx];
+            if (!v || v.dead) return;
+            v.dead = true;
+            v.hp = 0;
+            v.shieldTimer = 0;
+            v.vy = -520;
+            v.vx = (scorerIdx === 0 ? 1 : -1) * 260;
+            v.deathAngle = 0;
+            v.deathSpin = (scorerIdx === 0 ? 1 : -1) * 7.5;
+            game.shake = 16;
+            spawnParticles(v.x, v.y, v.color, 28, 380);
+            game.pendingDeath = {
+                victimIdx,
+                scorerIdx,
+                timer: 3.0
+            };
         }
 
         function explodeGrenade(g) {
@@ -1681,6 +1692,11 @@
 
             for (const p of players) drawStickman(p);
 
+            if (players.length === 0 && map.spawns && map.spawns.length >= 2) {
+                drawStickman(createPlayer(0, map.spawns[0].x, map.spawns[0].y, '#38bdf8', 1));
+                drawStickman(createPlayer(1, map.spawns[1].x, map.spawns[1].y, '#fb7185', -1));
+            }
+
             for (const b of bullets) {
                 if (b.homing) {
                     const angle = Math.atan2(b.vy || 0, b.vx || 1);
@@ -1988,6 +2004,7 @@
                 const conn = peer.connect(`stickman-duel-${code}`, { reliable: true });
                 setupConnHandlers(conn, 'guest');
             });
+            peer.on('connection', (conn) => setupConnHandlers(conn, 'guest'));
             peer.on('error', (err) => {
                 setNetStatus(`Join error: ${err.type || 'not found'}`, 'bg-rose-400');
                 showToast('Room not found. Check the code!');
