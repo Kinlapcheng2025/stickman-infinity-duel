@@ -2003,7 +2003,14 @@
                     if (typeof data.roundTimer === 'number') game.roundTimer = data.roundTimer;
                     if (typeof data.roundBannerTimer === 'number') game.roundBannerTimer = data.roundBannerTimer;
                     if (typeof data.roundBannerText === 'string') game.roundBannerText = data.roundBannerText;
-                    if (Array.isArray(data.players) && data.players.length === 2 && players.length === 2) {
+                    if (Array.isArray(data.players) && data.players.length === 2) {
+                        if (players.length !== 2) {
+                            const map = MAPS[currentMapKey] || MAPS.citadel;
+                            players = [
+                                createPlayer(0, map.spawns[0].x, map.spawns[0].y, '#38bdf8', 1),
+                                createPlayer(1, map.spawns[1].x, map.spawns[1].y, '#fb7185', -1)
+                            ];
+                        }
                         for (let i = 0; i < 2; i++) {
                             if (data.players[i]) Object.assign(players[i], data.players[i]);
                         }
@@ -2011,6 +2018,14 @@
                     if (Array.isArray(data.bullets)) bullets = data.bullets;
                     if (Array.isArray(data.grenades)) grenades = data.grenades;
                     if (Array.isArray(data.crates)) crates = data.crates;
+                    if (data.state === 'playing' && game.state !== 'playing') {
+                        game.state = 'playing';
+                        document.getElementById('menuOverlay').classList.add('hidden');
+                        document.getElementById('pauseOverlay').classList.add('hidden');
+                        document.getElementById('winnerOverlay').classList.add('hidden');
+                        document.getElementById('hud').classList.remove('hidden');
+                        updateTouchControlsVisibility();
+                    }
                     if (data.state === 'winner' && game.state !== 'winner') {
                         game.winner = data.winner;
                         game.state = 'winner';
@@ -2272,12 +2287,23 @@
 
             if (game.mode === 'online' && net.connected) {
                 if (net.role === 'guest') {
-                    if (now - net.lastSend > 28) {
+                    if (now - net.lastSend > 25) {
                         sendNet({ type: 'input', input: getPlayerInput(1) });
                         net.lastSend = now;
                     }
                     if (game.state === 'playing') {
                         if (game.roundBannerTimer > 0) game.roundBannerTimer -= dt;
+                        // Extrapolate positions slightly between host updates so P2's screen stays fluid
+                        for (const p of players) {
+                            if (p && !p.dead) {
+                                p.x += (p.vx || 0) * dt * 0.45;
+                                p.y += (p.vy || 0) * dt * 0.45;
+                            }
+                        }
+                        for (const b of bullets) {
+                            b.x += (b.vx || 0) * dt;
+                            b.y += (b.vy || 0) * dt;
+                        }
                         for (const c of crates) c.bob = (c.bob || 0) + dt * 4;
                         for (let i = particles.length - 1; i >= 0; i--) {
                             const pt = particles[i];
@@ -2290,7 +2316,7 @@
                     }
                 } else {
                     updateGame(dt);
-                    if (now - net.lastSend > 40 && players.length === 2) {
+                    if (now - net.lastSend > 33 && players.length === 2) {
                         sendNet({
                             type: 'state',
                             mapKey: currentMapKey,
