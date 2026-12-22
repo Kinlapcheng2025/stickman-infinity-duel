@@ -57,9 +57,10 @@
             <!-- Player 1 HUD -->
             <div class="flex-1 max-w-xs glass-panel rounded-2xl p-2.5 sm:p-3 border-l-4 border-l-sky-400">
                 <div class="flex items-center justify-between text-xs font-black uppercase">
-                    <span class="text-sky-400 flex items-center gap-1">
+                    <span class="text-sky-400 flex items-center gap-1 flex-wrap">
                         <i class="ph-fill ph-user"></i> P1
                         <span id="p1WeaponBadge" class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 text-[10px]">PISTOL</span>
+                        <span id="p1GrenadeBadge" class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-200 text-[10px]">💣 3</span>
                     </span>
                     <span id="p1Score" class="font-arcade text-2xl text-amber-300 leading-none">0</span>
                 </div>
@@ -68,6 +69,12 @@
                 </div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
                     <div id="p1DashBar" class="h-full bg-amber-400 transition-all duration-75" style="width: 100%"></div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="p1AmmoBar" class="h-full bg-cyan-400 transition-all duration-100" style="width: 100%"></div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="p1ShieldBar" class="h-full bg-indigo-400 transition-all duration-75" style="width: 100%"></div>
                 </div>
             </div>
 
@@ -92,7 +99,8 @@
             <div class="flex-1 max-w-xs glass-panel rounded-2xl p-2.5 sm:p-3 border-r-4 border-r-rose-400">
                 <div class="flex items-center justify-between text-xs font-black uppercase">
                     <span id="p2Score" class="font-arcade text-2xl text-amber-300 leading-none">0</span>
-                    <span class="text-rose-400 flex items-center gap-1">
+                    <span class="text-rose-400 flex items-center gap-1 flex-wrap justify-end">
+                        <span id="p2GrenadeBadge" class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-200 text-[10px]">💣 3</span>
                         <span id="p2WeaponBadge" class="mr-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200 text-[10px]">PISTOL</span>
                         <span id="p2Label">P2</span> <i class="ph-fill ph-user"></i>
                     </span>
@@ -102,6 +110,12 @@
                 </div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
                     <div id="p2DashBar" class="h-full bg-amber-400 transition-all duration-75 ml-auto" style="width: 100%"></div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="p2AmmoBar" class="h-full bg-orange-400 transition-all duration-100 ml-auto" style="width: 100%"></div>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                    <div id="p2ShieldBar" class="h-full bg-indigo-400 transition-all duration-75 ml-auto" style="width: 100%"></div>
                 </div>
             </div>
         </div>
@@ -148,7 +162,7 @@
                     </button>
                 </div>
 
-                <!-- Online Room (GitHub Pages Ready) -->
+                <!-- Online Room -->
                 <div class="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between">
@@ -175,7 +189,7 @@
                     <button id="btnStartOnline" type="button" class="btn-arcade mt-2 w-full py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs shadow-lg flex items-center justify-center gap-1">
                         <i class="ph-bold ph-play"></i> START ONLINE DUEL
                     </button>
-                    <div id="netStatusText" class="text-[10px] text-slate-400 mt-1.5 text-center truncate">Ready for GitHub Pages P2P</div>
+                    <div id="netStatusText" class="text-[10px] text-slate-400 mt-1.5 text-center truncate">Ready for P2P Room</div>
                 </div>
             </div>
 
@@ -193,23 +207,23 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <button data-map="citadel" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border-2 border-amber-400 text-amber-200 text-xs sm:text-sm font-bold text-left transition">
                         <div>Sky Citadel</div>
-                        <div class="text-[10px] text-slate-400 font-normal">Balanced Platforms</div>
+                        <div class="text-[10px] text-slate-400 font-normal">Solid Floor &amp; Platforms</div>
                     </button>
                     <button data-map="volcano" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-orange-400">
                         <div>Magma Forge</div>
-                        <div class="text-[10px] text-orange-300 font-normal">Lava Floor &amp; Bridges</div>
+                        <div class="text-[10px] text-orange-300 font-normal">Forge Deck &amp; Bridges</div>
                     </button>
                     <button data-map="jade" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-emerald-400">
                         <div>Jade Sanctum</div>
-                        <div class="text-[10px] text-emerald-300 font-normal">High Temple Tiers</div>
+                        <div class="text-[10px] text-emerald-300 font-normal">Temple Floor &amp; Tiers</div>
                     </button>
                     <button data-map="volt" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-cyan-400">
                         <div>Volt Spire</div>
-                        <div class="text-[10px] text-cyan-300 font-normal">Dual Bounce Towers</div>
+                        <div class="text-[10px] text-cyan-300 font-normal">Spire Floor &amp; Bounce Pads</div>
                     </button>
                     <button data-map="reactor" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold text-left transition hover:border-fuchsia-400">
                         <div>Void Reactor</div>
-                        <div class="text-[10px] text-fuchsia-300 font-normal">Central Core Pit</div>
+                        <div class="text-[10px] text-fuchsia-300 font-normal">Reactor Deck &amp; Catwalks</div>
                     </button>
                     <button data-map="random" class="map-btn py-2.5 px-3 rounded-xl bg-slate-900/80 border border-purple-500/40 text-purple-200 text-xs sm:text-sm font-bold text-left transition hover:border-purple-400">
                         <div class="flex items-center gap-1"><i class="ph-bold ph-shuffle"></i> Random Map</div>
@@ -222,8 +236,8 @@
                     <canvas id="mapPreviewCanvas" width="260" height="146" class="w-full sm:w-52 h-auto rounded-xl border border-slate-700/80 shrink-0"></canvas>
                     <div class="flex-1 text-center sm:text-left">
                         <div id="mapPreviewName" class="font-arcade text-2xl text-amber-300 leading-none">Sky Citadel</div>
-                        <div id="mapPreviewDesc" class="text-xs text-slate-300 mt-1">Classic floating platforms with balanced high-ground lanes.</div>
-                        <div id="mapPreviewTags" class="inline-block mt-2 px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600/60 text-[10px] font-bold text-sky-300 uppercase">Balanced Arena</div>
+                        <div id="mapPreviewDesc" class="text-xs text-slate-300 mt-1">Classic full-width arena floor with floating platforms above.</div>
+                        <div id="mapPreviewTags" class="inline-block mt-2 px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600/60 text-[10px] font-bold text-sky-300 uppercase">Solid Floor Arena</div>
                     </div>
                 </div>
             </div>
@@ -325,14 +339,17 @@
     <!-- Touch Controls (Mobile / Optional) -->
     <div id="touchControls" class="hidden fixed inset-x-0 bottom-0 z-20 p-4 flex justify-between items-end pointer-events-none">
         <div class="flex gap-2 pointer-events-auto">
-            <button data-touch="left" class="w-14 h-14 rounded-2xl bg-slate-900/70 border border-sky-400/50 text-sky-300 text-2xl flex items-center justify-center active:bg-sky-500/40"><i class="ph-bold ph-arrow-left"></i></button>
-            <button data-touch="right" class="w-14 h-14 rounded-2xl bg-slate-900/70 border border-sky-400/50 text-sky-300 text-2xl flex items-center justify-center active:bg-sky-500/40"><i class="ph-bold ph-arrow-right"></i></button>
+            <button data-touch="left" type="button" class="w-14 h-14 rounded-2xl bg-slate-900/70 border border-sky-400/50 text-sky-300 text-2xl flex items-center justify-center active:bg-sky-500/40"><i class="ph-bold ph-arrow-left"></i></button>
+            <button data-touch="right" type="button" class="w-14 h-14 rounded-2xl bg-slate-900/70 border border-sky-400/50 text-sky-300 text-2xl flex items-center justify-center active:bg-sky-500/40"><i class="ph-bold ph-arrow-right"></i></button>
         </div>
-        <div class="flex gap-2 pointer-events-auto">
-            <button data-touch="dodge" class="w-14 h-14 rounded-2xl bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-xs active:bg-emerald-500/50">DODGE</button>
-            <button data-touch="dash" class="w-14 h-14 rounded-2xl bg-amber-500/25 border border-amber-400/60 text-amber-300 font-black text-xs active:bg-amber-500/50">DASH</button>
-            <button data-touch="jump" class="w-14 h-14 rounded-2xl bg-slate-900/70 border border-emerald-400/50 text-emerald-300 text-2xl flex items-center justify-center active:bg-emerald-500/40"><i class="ph-bold ph-arrow-up"></i></button>
-            <button data-touch="shoot" class="w-16 h-16 rounded-2xl bg-rose-500/30 border border-rose-400/70 text-rose-200 font-black text-xs active:bg-rose-500/60">FIRE</button>
+        <div class="flex gap-2 pointer-events-auto flex-wrap justify-end max-w-[75vw]">
+            <button data-touch="shield" type="button" class="w-14 h-14 rounded-2xl bg-indigo-500/25 border border-indigo-400/60 text-indigo-200 font-black text-[10px] active:bg-indigo-500/50">SHIELD</button>
+            <button data-touch="melee" type="button" class="w-14 h-14 rounded-2xl bg-fuchsia-500/25 border border-fuchsia-400/60 text-fuchsia-300 font-black text-xs active:bg-fuchsia-500/50">SLASH</button>
+            <button data-touch="grenade" type="button" class="w-14 h-14 rounded-2xl bg-orange-500/25 border border-orange-400/60 text-orange-300 font-black text-xs active:bg-orange-500/50">BOMB</button>
+            <button data-touch="dodge" type="button" class="w-14 h-14 rounded-2xl bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-black text-xs active:bg-emerald-500/50">DODGE</button>
+            <button data-touch="dash" type="button" class="w-14 h-14 rounded-2xl bg-amber-500/25 border border-amber-400/60 text-amber-300 font-black text-xs active:bg-amber-500/50">DASH</button>
+            <button data-touch="jump" type="button" class="w-14 h-14 rounded-2xl bg-slate-900/70 border border-emerald-400/50 text-emerald-300 text-2xl flex items-center justify-center active:bg-emerald-500/40"><i class="ph-bold ph-arrow-up"></i></button>
+            <button data-touch="shoot" type="button" class="w-16 h-16 rounded-2xl bg-rose-500/30 border border-rose-400/70 text-rose-200 font-black text-xs active:bg-rose-500/60">FIRE</button>
         </div>
     </div>
 
@@ -344,10 +361,10 @@
         // CONFIG & WORLD DIMENSIONS
         // ============================================================
         const WORLD_W = 1280;
-        const WORLD_H = 720;
+        const WORLD_H = 560;
         const GRAVITY = 1750;
         const WIN_SCORE = 5;
-        const ROUND_DURATION = 60; // 1 minute
+        const ROUND_DURATION = 60;
 
         // ============================================================
         // WEAPONS
@@ -356,123 +373,123 @@
             pistol: { name: 'PISTOL', damage: 16, speed: 920, cooldown: 0.32, spread: 0.03, pellets: 1, recoil: 110, color: '#38bdf8', ammo: Infinity },
             shotgun: { name: 'SHOTGUN', damage: 13, speed: 860, cooldown: 0.72, spread: 0.16, pellets: 5, recoil: 320, color: '#f97316', ammo: 8 },
             rifle: { name: 'RIFLE', damage: 12, speed: 1080, cooldown: 0.12, spread: 0.05, pellets: 1, recoil: 70, color: '#a855f7', ammo: 24 },
-            railgun: { name: 'RAILGUN', damage: 55, speed: 1650, cooldown: 1.05, spread: 0.005, pellets: 1, recoil: 420, color: '#22d3ee', ammo: 4 }
+            smg: { name: 'SMG', damage: 9, speed: 980, cooldown: 0.08, spread: 0.11, pellets: 1, recoil: 45, color: '#facc15', ammo: 32 },
+            sniper: { name: 'SNIPER', damage: 100, speed: 920, cooldown: 0.9, spread: 0.002, pellets: 1, recoil: 360, color: '#34d399', ammo: 5 },
+            railgun: { name: 'RAILGUN', damage: 55, speed: 1650, cooldown: 1.05, spread: 0.005, pellets: 1, recoil: 420, color: '#22d3ee', ammo: 4 },
+            rocket: { name: 'ROCKET', damage: 44, speed: 640, cooldown: 0.65, spread: 0.01, pellets: 1, recoil: 260, color: '#ef4444', ammo: 2, homing: true }
         };
 
         // ============================================================
-        // MAPS
+        // MAPS (Every map includes a full-width solid floor at y: 485)
         // ============================================================
         const MAPS = {
             citadel: {
                 name: 'Sky Citadel',
-                desc: 'Classic floating platforms with balanced high-ground lanes.',
-                tag: 'Balanced Arena',
+                desc: 'Classic full-width arena floor with floating platforms above.',
+                tag: 'Solid Floor Arena',
                 skyTop: '#0f172a',
                 skyBottom: '#1e293b',
                 platFill: '#334155',
                 platTop: '#38bdf8',
-                hazard: null,
-                spawns: [{ x: 220, y: 420 }, { x: 1060, y: 420 }],
+                spawns: [{ x: 220, y: 415 }, { x: 1060, y: 415 }],
                 platforms: [
-                    { x: 100, y: 580, w: 1080, h: 42 },
-                    { x: 170, y: 450, w: 230, h: 22 },
-                    { x: 880, y: 450, w: 230, h: 22 },
-                    { x: 470, y: 360, w: 340, h: 22 },
-                    { x: 270, y: 245, w: 190, h: 20 },
-                    { x: 820, y: 245, w: 190, h: 20 }
+                    { x: 0, y: 485, w: 1280, h: 75 },
+                    { x: 170, y: 375, w: 230, h: 20 },
+                    { x: 880, y: 375, w: 230, h: 20 },
+                    { x: 470, y: 295, w: 340, h: 20 },
+                    { x: 270, y: 205, w: 190, h: 18 },
+                    { x: 820, y: 205, w: 190, h: 18 }
                 ],
-                bouncePads: [{ x: 600, y: 566, w: 80, h: 14, power: -980 }]
+                bouncePads: [{ x: 600, y: 473, w: 80, h: 12, power: -880 }]
             },
             volcano: {
                 name: 'Magma Forge',
-                desc: 'Fiery bridges suspended over a bubbling molten lava pit.',
-                tag: 'Hazard Floor',
+                desc: 'Solid obsidian forge floor with elevated bridges and bounce pads.',
+                tag: 'Forge Floor',
                 skyTop: '#2c0b0e',
                 skyBottom: '#5c1a0e',
                 platFill: '#44403c',
                 platTop: '#f97316',
-                hazard: { y: 650, color: '#ef4444', type: 'lava' },
-                spawns: [{ x: 200, y: 420 }, { x: 1080, y: 420 }],
+                spawns: [{ x: 200, y: 415 }, { x: 1080, y: 415 }],
                 platforms: [
-                    { x: 70, y: 540, w: 280, h: 28 },
-                    { x: 930, y: 540, w: 280, h: 28 },
-                    { x: 450, y: 510, w: 380, h: 26 },
-                    { x: 220, y: 370, w: 200, h: 20 },
-                    { x: 860, y: 370, w: 200, h: 20 },
-                    { x: 520, y: 260, w: 240, h: 20 }
+                    { x: 0, y: 485, w: 1280, h: 75 },
+                    { x: 90, y: 395, w: 260, h: 20 },
+                    { x: 930, y: 395, w: 260, h: 20 },
+                    { x: 450, y: 365, w: 380, h: 20 },
+                    { x: 220, y: 275, w: 200, h: 18 },
+                    { x: 860, y: 275, w: 200, h: 18 },
+                    { x: 520, y: 195, w: 240, h: 18 }
                 ],
                 bouncePads: [
-                    { x: 380, y: 540, w: 50, h: 14, power: -920 },
-                    { x: 850, y: 540, w: 50, h: 14, power: -920 }
+                    { x: 380, y: 473, w: 50, h: 12, power: -840 },
+                    { x: 850, y: 473, w: 50, h: 12, power: -840 }
                 ]
             },
             jade: {
                 name: 'Jade Sanctum',
-                desc: 'Tiered temple terraces perfect for vertical aerial duels.',
-                tag: 'Vertical Tiers',
+                desc: 'Solid temple floor with tiered platforms for fast vertical movement.',
+                tag: 'Temple Tiers',
                 skyTop: '#064e3b',
                 skyBottom: '#022c22',
                 platFill: '#115e59',
                 platTop: '#34d399',
-                hazard: null,
-                spawns: [{ x: 210, y: 500 }, { x: 1070, y: 500 }],
+                spawns: [{ x: 210, y: 415 }, { x: 1070, y: 415 }],
                 platforms: [
-                    { x: 80, y: 600, w: 1120, h: 40 },
-                    { x: 140, y: 470, w: 200, h: 20 },
-                    { x: 940, y: 470, w: 200, h: 20 },
-                    { x: 390, y: 390, w: 500, h: 20 },
-                    { x: 180, y: 270, w: 180, h: 18 },
-                    { x: 920, y: 270, w: 180, h: 18 },
-                    { x: 540, y: 200, w: 200, h: 18 }
+                    { x: 0, y: 485, w: 1280, h: 75 },
+                    { x: 140, y: 385, w: 200, h: 18 },
+                    { x: 940, y: 385, w: 200, h: 18 },
+                    { x: 390, y: 315, w: 500, h: 18 },
+                    { x: 180, y: 225, w: 180, h: 16 },
+                    { x: 920, y: 225, w: 180, h: 16 },
+                    { x: 540, y: 165, w: 200, h: 16 }
                 ],
                 bouncePads: [
-                    { x: 100, y: 586, w: 70, h: 14, power: -1020 },
-                    { x: 1110, y: 586, w: 70, h: 14, power: -1020 }
+                    { x: 100, y: 473, w: 70, h: 12, power: -900 },
+                    { x: 1110, y: 473, w: 70, h: 12, power: -900 }
                 ]
             },
             volt: {
                 name: 'Volt Spire',
-                desc: 'High-energy dual towers connected by super bounce pads.',
-                tag: 'High Mobility',
+                desc: 'Solid spire deck with high-power bounce pads and twin towers.',
+                tag: 'Spire Deck',
                 skyTop: '#082f49',
                 skyBottom: '#0c4a6e',
                 platFill: '#1e293b',
                 platTop: '#22d3ee',
-                hazard: null,
-                spawns: [{ x: 220, y: 300 }, { x: 1060, y: 300 }],
+                spawns: [{ x: 220, y: 415 }, { x: 1060, y: 415 }],
                 platforms: [
-                    { x: 120, y: 600, w: 1040, h: 36 },
-                    { x: 140, y: 430, w: 220, h: 22 },
-                    { x: 920, y: 430, w: 220, h: 22 },
-                    { x: 480, y: 470, w: 320, h: 20 },
-                    { x: 420, y: 290, w: 160, h: 18 },
-                    { x: 700, y: 290, w: 160, h: 18 }
+                    { x: 0, y: 485, w: 1280, h: 75 },
+                    { x: 140, y: 355, w: 220, h: 20 },
+                    { x: 920, y: 355, w: 220, h: 20 },
+                    { x: 480, y: 380, w: 320, h: 18 },
+                    { x: 420, y: 245, w: 160, h: 16 },
+                    { x: 700, y: 245, w: 160, h: 16 }
                 ],
                 bouncePads: [
-                    { x: 210, y: 586, w: 80, h: 14, power: -1060 },
-                    { x: 990, y: 586, w: 80, h: 14, power: -1060 },
-                    { x: 600, y: 456, w: 80, h: 14, power: -980 }
+                    { x: 210, y: 473, w: 80, h: 12, power: -930 },
+                    { x: 990, y: 473, w: 80, h: 12, power: -930 },
+                    { x: 600, y: 368, w: 80, h: 12, power: -880 }
                 ]
             },
             reactor: {
                 name: 'Void Reactor',
-                desc: 'Open central core pit surrounded by narrow catwalks.',
-                tag: 'Danger Core',
+                desc: 'Solid reactor floor with central jump pad and upper catwalks.',
+                tag: 'Reactor Floor',
                 skyTop: '#1e1b4b',
                 skyBottom: '#3b0764',
                 platFill: '#312e81',
                 platTop: '#e879f9',
-                hazard: { y: 660, color: '#c026d3', type: 'void' },
-                spawns: [{ x: 190, y: 380 }, { x: 1090, y: 380 }],
+                spawns: [{ x: 190, y: 415 }, { x: 1090, y: 415 }],
                 platforms: [
-                    { x: 70, y: 530, w: 310, h: 28 },
-                    { x: 900, y: 530, w: 310, h: 28 },
-                    { x: 520, y: 430, w: 240, h: 20 },
-                    { x: 180, y: 340, w: 180, h: 18 },
-                    { x: 920, y: 340, w: 180, h: 18 },
-                    { x: 490, y: 230, w: 300, h: 18 }
+                    { x: 0, y: 485, w: 1280, h: 75 },
+                    { x: 90, y: 395, w: 290, h: 20 },
+                    { x: 900, y: 395, w: 290, h: 20 },
+                    { x: 520, y: 335, w: 240, h: 18 },
+                    { x: 180, y: 265, w: 180, h: 16 },
+                    { x: 920, y: 265, w: 180, h: 16 },
+                    { x: 490, y: 185, w: 300, h: 16 }
                 ],
-                bouncePads: [{ x: 605, y: 416, w: 70, h: 14, power: -920 }]
+                bouncePads: [{ x: 605, y: 473, w: 70, h: 12, power: -870 }]
             }
         };
 
@@ -497,6 +514,11 @@
             });
         }
 
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const previewCanvas = document.getElementById('mapPreviewCanvas');
+        const previewCtx = previewCanvas ? previewCanvas.getContext('2d') : null;
+
         function updateMapPreview(option) {
             const nameEl = document.getElementById('mapPreviewName');
             const descEl = document.getElementById('mapPreviewDesc');
@@ -520,13 +542,6 @@
             grad.addColorStop(1, map.skyBottom);
             previewCtx.fillStyle = grad;
             previewCtx.fillRect(0, 0, pw, ph);
-
-            if (map.hazard) {
-                previewCtx.fillStyle = map.hazard.color;
-                previewCtx.globalAlpha = 0.7;
-                previewCtx.fillRect(0, map.hazard.y * sy, pw, ph - map.hazard.y * sy);
-                previewCtx.globalAlpha = 1;
-            }
 
             for (const plat of map.platforms) {
                 previewCtx.fillStyle = map.platFill;
@@ -593,28 +608,33 @@
         window.addEventListener('resize', resizeCanvas);
 
         // ============================================================
-        // KEYBINDS (P1 dash = Space, P2 dash = Enter by default)
+        // KEYBINDS (No up/down shooting options; includes grenade & melee)
         // ============================================================
         const DEFAULT_KEYBINDS = {
-            p1: { left: 'KeyA', right: 'KeyD', jump: 'KeyW', shoot: 'KeyF', dash: 'Space', dodge: 'KeyS' },
-            p2: { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', shoot: 'Slash', dash: 'Enter', dodge: 'ArrowDown' }
+            p1: { left: 'KeyA', right: 'KeyD', jump: 'KeyW', shoot: 'KeyF', grenade: 'KeyG', melee: 'KeyM', shield: 'KeyN', dash: 'Space', dodge: 'KeyS' },
+            p2: { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', shoot: 'Slash', grenade: 'Period', melee: 'KeyK', shield: 'KeyL', dash: 'Enter', dodge: 'ArrowDown' }
         };
         let keybinds = loadKeybinds();
-        let listeningFor = null; // { player: 'p1'|'p2', action: string }
+        let listeningFor = null;
 
         function loadKeybinds() {
             try {
-                const raw = localStorage.getItem('stickman_keybinds_v2');
+                const raw = localStorage.getItem('stickman_keybinds_v3');
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (parsed.p1 && parsed.p2) return parsed;
+                    if (parsed.p1 && parsed.p2) {
+                        return {
+                            p1: { ...DEFAULT_KEYBINDS.p1, ...parsed.p1 },
+                            p2: { ...DEFAULT_KEYBINDS.p2, ...parsed.p2 }
+                        };
+                    }
                 }
             } catch (e) {}
             return JSON.parse(JSON.stringify(DEFAULT_KEYBINDS));
         }
 
         function saveKeybinds() {
-            try { localStorage.setItem('stickman_keybinds_v2', JSON.stringify(keybinds)); } catch (e) {}
+            try { localStorage.setItem('stickman_keybinds_v3', JSON.stringify(keybinds)); } catch (e) {}
         }
 
         function formatKeyCode(code) {
@@ -626,6 +646,7 @@
             if (code === 'ArrowUp') return '↑';
             if (code === 'ArrowDown') return '↓';
             if (code === 'Slash') return '/';
+            if (code === 'Period') return '.';
             if (code.startsWith('Key')) return code.slice(3);
             if (code.startsWith('Digit')) return code.slice(5);
             return code.replace('Left', ' L').replace('Right', ' R').toUpperCase();
@@ -634,18 +655,13 @@
         // ============================================================
         // GAME STATE
         // ============================================================
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const previewCanvas = document.getElementById('mapPreviewCanvas');
-        const previewCtx = previewCanvas ? previewCanvas.getContext('2d') : null;
-
         const keys = new Set();
-        const touchState = { left: false, right: false, jump: false, shoot: false, dash: false, dodge: false };
+        const touchState = { left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false };
         let forceTouchPads = false;
 
         const game = {
-            mode: 'local', // 'local' | 'bot' | 'online'
-            state: 'menu', // 'menu' | 'playing' | 'paused' | 'winner'
+            mode: 'local',
+            state: 'menu',
             speed: 1,
             scores: [0, 0],
             roundTimer: ROUND_DURATION,
@@ -653,11 +669,13 @@
             roundBannerText: '',
             crateTimer: 4.5,
             shake: 0,
-            winner: -1
+            winner: -1,
+            pendingDeath: null
         };
 
         let players = [];
         let bullets = [];
+        let grenades = [];
         let particles = [];
         let crates = [];
 
@@ -676,6 +694,13 @@
                 jumpsLeft: 1,
                 weapon: 'pistol',
                 ammo: Infinity,
+                grenadesLeft: 3,
+                grenadeCooldown: 0,
+                meleeCooldown: 0,
+                meleeTimer: 0,
+                meleeHitDone: false,
+                shieldTimer: 0,
+                shieldCooldown: 0,
                 fireCooldown: 0,
                 dashCooldown: 0,
                 dashTimer: 0,
@@ -683,19 +708,23 @@
                 dodgeCooldown: 0,
                 dodgeAnim: 0,
                 hitFlash: 0,
-                runPhase: 0
+                runPhase: 0,
+                dead: false,
+                deathTimer: 0,
+                deathAngle: 0,
+                deathSpin: 0
             };
         }
 
         // ============================================================
-        // EPIC SYNTHESIZER MUSIC (WEB AUDIO API)
+        // SYNTHESIZER MUSIC (WEB AUDIO API)
         // ============================================================
         let audioCtx = null;
         let musicInterval = null;
         let musicStep = 0;
         let musicEnabled = true;
 
-        const BASS_LINE = [110, 110, 130.81, 110, 98, 98, 123.47, 130.81]; // A2 C3 G2 B2
+        const BASS_LINE = [110, 110, 130.81, 110, 98, 98, 123.47, 130.81];
         const LEAD_LINE = [440, 0, 523.25, 0, 587.33, 523.25, 440, 392, 329.63, 0, 392, 0, 440, 493.88, 523.25, 0];
 
         function initAudio() {
@@ -730,16 +759,11 @@
             if (!audioCtx) return;
 
             const step = musicStep % 16;
-            // Kick drum on beats 0, 4, 8, 12
             if (step % 4 === 0) playTone(140, 'sine', 0.14, 0.16, 40);
-            // Snare on 4, 12
             if (step % 8 === 4) playTone(260, 'triangle', 0.08, 0.07, 120);
-            // Driving bassline
             playTone(BASS_LINE[Math.floor(step / 2) % BASS_LINE.length], 'sawtooth', 0.16, 0.045);
-            // Heroic synth lead
             const lead = LEAD_LINE[step];
             if (lead > 0) playTone(lead, 'square', 0.15, 0.032);
-
             musicStep++;
         }
 
@@ -767,6 +791,7 @@
             game.mode = mode;
             game.scores = [0, 0];
             game.winner = -1;
+            game.pendingDeath = null;
             currentMapKey = forcedMapKey || (selectedMapOption === 'random' ? pickRandomMapKey() : selectedMapOption);
             document.getElementById('hudMapName').textContent = MAPS[currentMapKey].name.toUpperCase();
             document.getElementById('p2Label').textContent = mode === 'bot' ? 'BOT' : (mode === 'online' ? 'P2 ONLINE' : 'P2');
@@ -786,13 +811,43 @@
                 createPlayer(1, map.spawns[1].x, map.spawns[1].y, '#fb7185', -1)
             ];
             bullets = [];
+            grenades = [];
             particles = [];
             crates = [];
+            game.pendingDeath = null;
             game.roundTimer = ROUND_DURATION;
             game.crateTimer = 4.5;
             game.roundBannerTimer = 1.2;
             game.roundBannerText = bannerText;
             updateHUD();
+        }
+
+        function beginPlayerDeath(loserIdx, winnerIdx) {
+            if (game.pendingDeath) return;
+            const loser = players[loserIdx];
+            if (!loser) return;
+            loser.dead = true;
+            loser.hp = 0;
+            loser.deathTimer = 3.0;
+            loser.deathAngle = 0;
+            loser.deathSpin = (loser.vx >= 0 ? 1 : -1) * 6.5;
+            loser.vy = -340;
+            loser.vx = (loser.vx >= 0 ? 1 : -1) * 160;
+            game.shake = 16;
+            game.pendingDeath = { loserIdx, winnerIdx, timer: 3.0 };
+            spawnParticles(loser.x, loser.y, loser.color, 34, 420);
+            spawnParticles(loser.x, loser.y, '#facc15', 16, 300);
+        }
+
+        function finishDeathAnimation() {
+            const info = game.pendingDeath;
+            game.pendingDeath = null;
+            if (!info) return;
+            if (info.winnerIdx === 0 || info.winnerIdx === 1) {
+                scoreRound(info.winnerIdx);
+            } else {
+                resetRound('DRAW!');
+            }
         }
 
         function scoreRound(winnerIdx) {
@@ -813,46 +868,73 @@
         }
 
         // ============================================================
-        // WEAPON DRAWING (SHARED BY STICKMEN & FALLING DROPS)
+        // WEAPON DRAWING
         // ============================================================
         function drawWeaponSprite(c, weaponKey, accentColor) {
             if (weaponKey === 'pistol') {
                 c.fillStyle = '#334155';
-                c.fillRect(0, -3, 6, 11); // grip
+                c.fillRect(0, -3, 6, 11);
                 c.fillStyle = '#cbd5e1';
-                c.fillRect(-1, -7, 17, 6); // slide
+                c.fillRect(-1, -7, 17, 6);
                 c.fillStyle = accentColor;
-                c.fillRect(14, -6, 4, 3); // muzzle tip
+                c.fillRect(14, -6, 4, 3);
             } else if (weaponKey === 'shotgun') {
                 c.fillStyle = '#78350f';
-                c.fillRect(-8, -3, 12, 6); // wood stock
+                c.fillRect(-8, -3, 12, 6);
                 c.fillStyle = '#1e293b';
-                c.fillRect(4, -5, 22, 5); // receiver & barrel
+                c.fillRect(4, -5, 22, 5);
                 c.fillStyle = '#f97316';
-                c.fillRect(12, -1, 10, 4); // pump
+                c.fillRect(12, -1, 10, 4);
                 c.fillStyle = '#94a3b8';
-                c.fillRect(24, -6, 4, 6); // heavy muzzle
+                c.fillRect(24, -6, 4, 6);
             } else if (weaponKey === 'rifle') {
                 c.fillStyle = '#1e293b';
-                c.fillRect(-9, -3, 11, 5); // stock
+                c.fillRect(-9, -3, 11, 5);
                 c.fillStyle = '#475569';
-                c.fillRect(2, -5, 20, 6); // body
+                c.fillRect(2, -5, 20, 6);
                 c.fillStyle = '#a855f7';
-                c.fillRect(9, 1, 5, 8); // curved mag
+                c.fillRect(9, 1, 5, 8);
                 c.fillStyle = '#0f172a';
-                c.fillRect(22, -4, 12, 3); // barrel
+                c.fillRect(22, -4, 12, 3);
                 c.fillStyle = '#e2e8f0';
-                c.fillRect(7, -8, 6, 3); // optic sight
+                c.fillRect(7, -8, 6, 3);
+            } else if (weaponKey === 'smg') {
+                c.fillStyle = '#1e293b';
+                c.fillRect(-5, -3, 6, 8);
+                c.fillStyle = '#64748b';
+                c.fillRect(-2, -6, 16, 5);
+                c.fillStyle = '#facc15';
+                c.fillRect(6, -1, 4, 7);
+                c.fillStyle = '#cbd5e1';
+                c.fillRect(14, -5, 7, 3);
+            } else if (weaponKey === 'sniper') {
+                c.fillStyle = '#14532d';
+                c.fillRect(-12, -3, 14, 5);
+                c.fillStyle = '#1e293b';
+                c.fillRect(2, -5, 28, 4);
+                c.fillStyle = '#34d399';
+                c.fillRect(10, -8, 10, 3);
+                c.fillStyle = '#94a3b8';
+                c.fillRect(30, -4, 10, 2);
             } else if (weaponKey === 'railgun') {
                 c.fillStyle = '#0f172a';
-                c.fillRect(-8, -5, 16, 9); // stock/body
+                c.fillRect(-8, -5, 16, 9);
                 c.fillStyle = '#334155';
-                c.fillRect(8, -7, 26, 4); // upper rail
-                c.fillRect(8, 1, 26, 4); // lower rail
+                c.fillRect(8, -7, 26, 4);
+                c.fillRect(8, 1, 26, 4);
                 c.fillStyle = '#22d3ee';
-                c.fillRect(8, -2, 24, 2); // glowing core
+                c.fillRect(8, -2, 24, 2);
                 c.fillStyle = '#a5f3fc';
-                c.fillRect(32, -5, 4, 8); // emitter tip
+                c.fillRect(32, -5, 4, 8);
+            } else if (weaponKey === 'rocket') {
+                c.fillStyle = '#3f6212';
+                c.fillRect(-10, -5, 24, 10);
+                c.fillStyle = '#ef4444';
+                c.fillRect(14, -6, 6, 12);
+                c.fillStyle = '#1e293b';
+                c.fillRect(-2, 5, 6, 5);
+                c.fillStyle = '#facc15';
+                c.fillRect(-12, -3, 3, 6);
             }
         }
 
@@ -861,7 +943,6 @@
         // ============================================================
         function getPlayerInput(idx) {
             if (game.mode === 'online') {
-                // On both devices, you control your own stickman with Player 1 keys (or touch pads)
                 const isLocal = (net.role === 'host' && idx === 0) || (net.role === 'guest' && idx === 1);
                 if (isLocal) {
                     const kb = keybinds.p1;
@@ -870,6 +951,9 @@
                         right: keys.has(kb.right) || touchState.right,
                         jump: keys.has(kb.jump) || touchState.jump,
                         shoot: keys.has(kb.shoot) || touchState.shoot,
+                        grenade: keys.has(kb.grenade) || touchState.grenade,
+                        melee: keys.has(kb.melee) || touchState.melee,
+                        shield: keys.has(kb.shield) || touchState.shield,
                         dash: keys.has(kb.dash) || touchState.dash,
                         dodge: keys.has(kb.dodge) || touchState.dodge
                     };
@@ -883,6 +967,9 @@
                     right: keys.has(kb.right) || touchState.right,
                     jump: keys.has(kb.jump) || touchState.jump,
                     shoot: keys.has(kb.shoot) || touchState.shoot,
+                    grenade: keys.has(kb.grenade) || touchState.grenade,
+                    melee: keys.has(kb.melee) || touchState.melee,
+                    shield: keys.has(kb.shield) || touchState.shield,
                     dash: keys.has(kb.dash) || touchState.dash,
                     dodge: keys.has(kb.dodge) || touchState.dodge
                 };
@@ -896,6 +983,9 @@
                 right: keys.has(kb.right),
                 jump: keys.has(kb.jump),
                 shoot: keys.has(kb.shoot),
+                grenade: keys.has(kb.grenade),
+                melee: keys.has(kb.melee),
+                shield: keys.has(kb.shield),
                 dash: keys.has(kb.dash),
                 dodge: keys.has(kb.dodge)
             };
@@ -904,6 +994,9 @@
         function getBotInput() {
             const bot = players[1];
             const target = players[0];
+            if (!bot || !target || bot.dead) {
+                return { left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false };
+            }
             const dx = target.x - bot.x;
             const dy = target.y - bot.y;
             const dist = Math.hypot(dx, dy);
@@ -917,29 +1010,17 @@
                 left: dx < -180 || (dist < 160 && dx > 0),
                 right: dx > 180 || (dist < 160 && dx < 0),
                 jump: dy < -60 && Math.random() < 0.08,
-                shoot: Math.abs(dy) < 95,
+                shoot: Math.abs(dy) < 95 && dist >= 75,
+                grenade: bot.grenadesLeft > 0 && bot.grenadeCooldown <= 0 && dist > 140 && dist < 440 && Math.random() < 0.02,
+                melee: dist < 72 && bot.meleeCooldown <= 0,
+                shield: incomingBullet && bot.shieldCooldown <= 0 && Math.random() < 0.35,
                 dash: Math.random() < 0.008 && dist > 120,
                 dodge: incomingBullet && bot.dodgeCooldown <= 0
             };
         }
 
-        function getBotInput() {
-            const bot = players[1];
-            const target = players[0];
-            const dx = target.x - bot.x;
-            const dy = target.y - bot.y;
-            const dist = Math.hypot(dx, dy);
-            return {
-                left: dx < -180 || (dist < 160 && dx > 0),
-                right: dx > 180 || (dist < 160 && dx < 0),
-                jump: dy < -60 && Math.random() < 0.08,
-                shoot: Math.abs(dy) < 95,
-                dash: Math.random() < 0.008 && dist > 120
-            };
-        }
-
         // ============================================================
-        // UPDATE LOOP
+        // COMBAT ACTIONS (SHOOT, GRENADE, MELEE)
         // ============================================================
         function spawnParticles(x, y, color, count = 8, speed = 220) {
             for (let i = 0; i < count; i++) {
@@ -957,8 +1038,36 @@
             }
         }
 
+        function triggerExplosion(x, y, radius, damage, ownerIdx, color = '#f97316') {
+            game.shake = Math.max(game.shake, 14);
+            spawnParticles(x, y, color, 24, 340);
+            spawnParticles(x, y, '#facc15', 14, 240);
+
+            const targetIdx = 1 - ownerIdx;
+            const target = players[targetIdx];
+            if (target && !target.dead) {
+                const dx = target.x - x;
+                const dy = target.y - y;
+                const dist = Math.hypot(dx, dy);
+                if (dist <= radius) {
+                    const falloff = Math.max(0.25, 1 - dist / radius);
+                    const dmg = Math.round(damage * falloff);
+                    target.hp = Math.max(0, target.hp - dmg);
+                    target.hitFlash = 0.16;
+                    const nx = dist > 1 ? dx / dist : (target.x >= x ? 1 : -1);
+                    const ny = dist > 1 ? dy / dist : -0.6;
+                    target.vx += nx * 520 * falloff;
+                    target.vy += (ny - 0.35) * 460 * falloff;
+                    if (target.hp <= 0) {
+                        beginPlayerDeath(targetIdx, ownerIdx);
+                    }
+                }
+            }
+        }
+
         function fireWeapon(p) {
-            const w = WEAPONS[p.weapon];
+            if (p.dead) return;
+            const w = WEAPONS[p.weapon] || WEAPONS.pistol;
             p.fireCooldown = w.cooldown;
             const gunX = p.x + p.facing * 24;
             const gunY = p.y - 10;
@@ -971,10 +1080,13 @@
                     y: gunY,
                     vx: Math.cos(dirAngle) * w.speed,
                     vy: Math.sin(dirAngle) * w.speed,
+                    speed: w.speed,
                     owner: p.id,
                     damage: w.damage,
                     color: w.color,
-                    life: 1.4
+                    r: w.homing ? 7 : 4.5,
+                    homing: Boolean(w.homing),
+                    life: w.homing ? 3.2 : 1.4
                 });
             }
 
@@ -990,6 +1102,38 @@
             }
         }
 
+        function throwGrenade(p) {
+            if (p.dead || p.grenadesLeft <= 0 || p.grenadeCooldown > 0) return;
+            p.grenadesLeft--;
+            p.grenadeCooldown = 0.45;
+            grenades.push({
+                x: p.x + p.facing * 18,
+                y: p.y - 14,
+                vx: p.facing * 540 + p.vx * 0.25,
+                vy: -360,
+                owner: p.id,
+                r: 7,
+                fuse: 2.2
+            });
+            spawnParticles(p.x + p.facing * 14, p.y - 14, '#fb923c', 5, 130);
+        }
+
+        function performMeleeSlash(p) {
+            if (p.dead || p.meleeCooldown > 0) return;
+            p.meleeCooldown = 0.52;
+            p.meleeTimer = 0.18;
+            p.meleeHitDone = false;
+            p.vx += p.facing * 240;
+            spawnParticles(p.x + p.facing * 26, p.y - 6, '#e879f9', 7, 180);
+        }
+
+        function pointHitsPlatform(x, y, plat) {
+            return x >= plat.x && x <= plat.x + plat.w && y >= plat.y && y <= plat.y + plat.h;
+        }
+
+        // ============================================================
+        // UPDATE LOOP
+        // ============================================================
         function updateGame(dt) {
             if (game.state !== 'playing') return;
             const map = MAPS[currentMapKey];
@@ -997,13 +1141,45 @@
             if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 28);
             if (game.roundBannerTimer > 0) game.roundBannerTimer -= dt;
 
-            // Round countdown timer (1:00 per round)
+            // 3-second death animation pause before round/match score resolves
+            if (game.pendingDeath) {
+                game.pendingDeath.timer -= dt;
+                for (const p of players) {
+                    if (p.dead) {
+                        p.vy += GRAVITY * 0.45 * dt;
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+                        p.deathAngle += p.deathSpin * dt;
+                        const floorPlat = map.platforms[0];
+                        if (floorPlat && p.y + p.h / 2 >= floorPlat.y) {
+                            p.y = floorPlat.y - p.h / 2;
+                            p.vy = -Math.abs(p.vy) * 0.25;
+                            p.vx *= 0.8;
+                        }
+                    }
+                }
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const pt = particles[i];
+                    pt.x += pt.vx * dt;
+                    pt.y += pt.vy * dt;
+                    pt.vy += 400 * dt;
+                    pt.life -= dt;
+                    if (pt.life <= 0) particles.splice(i, 1);
+                }
+                if (game.pendingDeath.timer <= 0) {
+                    finishDeathAnimation();
+                }
+                updateHUD();
+                return;
+            }
+
+            // Round countdown timer
             game.roundTimer = Math.max(0, game.roundTimer - dt);
             if (game.roundTimer <= 0) {
                 if (players[0].hp > players[1].hp) {
-                    scoreRound(0);
+                    beginPlayerDeath(1, 0);
                 } else if (players[1].hp > players[0].hp) {
-                    scoreRound(1);
+                    beginPlayerDeath(0, 1);
                 } else {
                     resetRound('TIME UP! DRAW!');
                 }
@@ -1013,7 +1189,7 @@
             // Spawn weapon drops from the sky
             game.crateTimer -= dt;
             if (game.crateTimer <= 0 && crates.length < 2) {
-                const pool = ['shotgun', 'rifle', 'railgun'];
+                const pool = ['shotgun', 'rifle', 'smg', 'sniper', 'railgun', 'rocket'];
                 const weapon = pool[Math.floor(Math.random() * pool.length)];
                 crates.push({
                     x: 160 + Math.random() * (WORLD_W - 320),
@@ -1028,16 +1204,21 @@
             // Update players
             for (let i = 0; i < players.length; i++) {
                 const p = players[i];
+                if (p.dead) continue;
                 const inp = getPlayerInput(i);
 
                 if (p.fireCooldown > 0) p.fireCooldown -= dt;
+                if (p.grenadeCooldown > 0) p.grenadeCooldown -= dt;
+                if (p.meleeCooldown > 0) p.meleeCooldown -= dt;
+                if (p.meleeTimer > 0) p.meleeTimer -= dt;
+                if (p.shieldCooldown > 0) p.shieldCooldown -= dt;
+                if (p.shieldTimer > 0) p.shieldTimer -= dt;
                 if (p.dashCooldown > 0) p.dashCooldown -= dt;
                 if (p.dashTimer > 0) p.dashTimer -= dt;
                 if (p.dodgeCooldown > 0) p.dodgeCooldown -= dt;
                 if (p.dodgeTimer > 0) p.dodgeTimer -= dt;
                 if (p.hitFlash > 0) p.hitFlash -= dt;
 
-                // Trigger dodge: makes vertical hitbox 50% smaller with smooth animation
                 if (inp.dodge && p.dodgeCooldown <= 0 && p.dodgeTimer <= 0) {
                     p.dodgeTimer = 0.42;
                     p.dodgeCooldown = 1.05;
@@ -1050,7 +1231,6 @@
                 const targetDodgeAnim = p.dodgeTimer > 0 ? 1 : 0;
                 p.dodgeAnim += (targetDodgeAnim - p.dodgeAnim) * Math.min(1, dt * 22);
 
-                // Vertical hitbox shrinks by 50% from top to bottom during dodge
                 const prevH = p.h;
                 const newH = p.baseH * (1 - 0.5 * p.dodgeAnim);
                 if (p.grounded) {
@@ -1091,8 +1271,45 @@
                     spawnParticles(p.x, p.y + p.h / 2, '#94a3b8', 6, 120);
                 }
 
+                if (inp.grenade && p.grenadesLeft > 0 && p.grenadeCooldown <= 0) {
+                    throwGrenade(p);
+                }
+
+                if (inp.melee && p.meleeCooldown <= 0) {
+                    performMeleeSlash(p);
+                }
+
+                if (inp.shield && p.shieldCooldown <= 0 && p.shieldTimer <= 0) {
+                    p.shieldTimer = 2.0;
+                    p.shieldCooldown = 6.0;
+                    spawnParticles(p.x, p.y, '#818cf8', 14, 220);
+                }
+
                 if (inp.shoot && p.fireCooldown <= 0) {
                     fireWeapon(p);
+                }
+
+                // Melee close-combat hit check
+                if (p.meleeTimer > 0 && !p.meleeHitDone) {
+                    const targetIdx = 1 - i;
+                    const target = players[targetIdx];
+                    if (target && !target.dead) {
+                        const slashCenterX = p.x + p.facing * 36;
+                        const slashCenterY = p.y - 4;
+                        if (Math.abs(target.x - slashCenterX) < 46 && Math.abs(target.y - slashCenterY) < 46) {
+                            p.meleeHitDone = true;
+                            target.hp = Math.max(0, target.hp - 24);
+                            target.hitFlash = 0.14;
+                            target.vx += p.facing * 540;
+                            target.vy = -260;
+                            game.shake = Math.max(game.shake, 10);
+                            spawnParticles(target.x, target.y, '#e879f9', 14, 280);
+                            if (target.hp <= 0) {
+                                beginPlayerDeath(targetIdx, i);
+                                return;
+                            }
+                        }
+                    }
                 }
 
                 const prevBottom = p.y + p.h / 2;
@@ -1100,18 +1317,16 @@
                 p.x += p.vx * dt;
                 p.y += p.vy * dt;
 
-                // Keep inside horizontal arena bounds
                 if (p.x < 30) { p.x = 30; p.vx = 0; }
                 if (p.x > WORLD_W - 30) { p.x = WORLD_W - 30; p.vx = 0; }
 
-                // Platform collisions
                 p.grounded = false;
                 const newBottom = p.y + p.h / 2;
                 for (const plat of map.platforms) {
                     if (p.vy >= 0 &&
                         p.x + p.w / 2 > plat.x &&
                         p.x - p.w / 2 < plat.x + plat.w &&
-                        prevBottom <= plat.y + 10 &&
+                        prevBottom <= plat.y + 12 &&
                         newBottom >= plat.y) {
                         p.y = plat.y - p.h / 2;
                         p.vy = 0;
@@ -1120,7 +1335,6 @@
                     }
                 }
 
-                // Bounce pads
                 for (const bp of (map.bouncePads || [])) {
                     if (p.x + p.w / 2 > bp.x &&
                         p.x - p.w / 2 < bp.x + bp.w &&
@@ -1133,9 +1347,8 @@
                     }
                 }
 
-                // Hazard / Fall out check
-                if ((map.hazard && p.y + p.h / 2 >= map.hazard.y) || p.y > WORLD_H + 140) {
-                    scoreRound(1 - i);
+                if (p.y > WORLD_H + 140) {
+                    beginPlayerDeath(i, 1 - i);
                     return;
                 }
             }
@@ -1148,7 +1361,7 @@
                 c.y += c.vy * dt;
 
                 for (const plat of map.platforms) {
-                    if (c.vy >= 0 && c.x > plat.x && c.x < plat.x + plat.w && c.y + 18 >= plat.y && c.y <= plat.y + 20) {
+                    if (c.vy >= 0 && c.x > plat.x && c.x < plat.x + plat.w && c.y + 18 >= plat.y && c.y <= plat.y + 24) {
                         c.y = plat.y - 18;
                         c.vy = 0;
                     }
@@ -1161,7 +1374,7 @@
 
                 let picked = false;
                 for (const p of players) {
-                    if (Math.hypot(p.x - c.x, p.y - c.y) < 38) {
+                    if (!p.dead && Math.hypot(p.x - c.x, p.y - c.y) < 38) {
                         p.weapon = c.weapon;
                         p.ammo = WEAPONS[c.weapon].ammo;
                         spawnParticles(c.x, c.y, WEAPONS[c.weapon].color, 12, 220);
@@ -1172,31 +1385,139 @@
                 if (picked) crates.splice(i, 1);
             }
 
-            // Update bullets
+            // Update grenades (bounce on platforms, explode immediately on impact with opponent)
+            for (let i = grenades.length - 1; i >= 0; i--) {
+                const g = grenades[i];
+                g.fuse -= dt;
+                const prevX = g.x;
+                const prevY = g.y;
+                g.vy += GRAVITY * 0.85 * dt;
+                g.x += g.vx * dt;
+                g.y += g.vy * dt;
+
+                if (g.x < 16) { g.x = 16; g.vx = Math.abs(g.vx) * 0.6; }
+                if (g.x > WORLD_W - 16) { g.x = WORLD_W - 16; g.vx = -Math.abs(g.vx) * 0.6; }
+
+                for (const plat of map.platforms) {
+                    if (g.vy >= 0 &&
+                        g.x + g.r > plat.x &&
+                        g.x - g.r < plat.x + plat.w &&
+                        prevY + g.r <= plat.y + 10 &&
+                        g.y + g.r >= plat.y) {
+                        g.y = plat.y - g.r;
+                        g.vy = -Math.abs(g.vy) * 0.45;
+                        g.vx *= 0.72;
+                    }
+                }
+
+                const target = players[1 - g.owner];
+                const hitEnemy = target && !target.dead &&
+                    Math.abs(g.x - target.x) < target.w / 2 + g.r + 6 &&
+                    Math.abs(g.y - target.y) < target.h / 2 + g.r + 6;
+
+                if (hitEnemy || g.fuse <= 0) {
+                    grenades.splice(i, 1);
+                    triggerExplosion(g.x, g.y, 115, 38, g.owner, '#fb923c');
+                    if (game.pendingDeath) return;
+                }
+            }
+
+            // Update bullets (blocked by platforms; rockets home onto enemy)
             for (let i = bullets.length - 1; i >= 0; i--) {
                 const b = bullets[i];
+                if (b.homing) {
+                    const target = players[1 - b.owner];
+                    if (target && !target.dead) {
+                        const desiredAngle = Math.atan2(target.y - b.y, target.x - b.x);
+                        const currentAngle = Math.atan2(b.vy, b.vx);
+                        let diff = desiredAngle - currentAngle;
+                        while (diff > Math.PI) diff -= Math.PI * 2;
+                        while (diff < -Math.PI) diff += Math.PI * 2;
+                        const maxTurn = 4.6 * dt;
+                        const nextAngle = currentAngle + Math.max(-maxTurn, Math.min(maxTurn, diff));
+                        const spd = b.speed || Math.hypot(b.vx, b.vy) || 640;
+                        b.vx = Math.cos(nextAngle) * spd;
+                        b.vy = Math.sin(nextAngle) * spd;
+                    }
+                    if (Math.random() < 0.75) {
+                        particles.push({
+                            x: b.x,
+                            y: b.y,
+                            vx: (Math.random() - 0.5) * 40,
+                            vy: (Math.random() - 0.5) * 40,
+                            life: 0.16,
+                            maxLife: 0.16,
+                            color: '#fbbf24',
+                            size: 3.5
+                        });
+                    }
+                }
+
                 b.x += b.vx * dt;
                 b.y += b.vy * dt;
                 b.life -= dt;
 
-                if (b.life <= 0 || b.x < -40 || b.x > WORLD_W + 40) {
+                if (b.life <= 0 || b.x < -50 || b.x > WORLD_W + 50 || b.y < -80 || b.y > WORLD_H + 80) {
                     bullets.splice(i, 1);
                     continue;
                 }
 
-                const target = players[1 - b.owner];
-                if (Math.abs(b.x - target.x) < target.w / 2 + 8 && Math.abs(b.y - target.y) < target.h / 2 + 4) {
-                    target.hp = Math.max(0, target.hp - b.damage);
-                    target.hitFlash = 0.12;
-                    target.vx += (b.vx > 0 ? 1 : -1) * 180;
-                    game.shake = Math.min(12, game.shake + 4);
-                    spawnParticles(b.x, b.y, b.color, 9, 240);
+                // Stop bullets from passing through platforms
+                let hitPlat = false;
+                for (const plat of map.platforms) {
+                    if (pointHitsPlatform(b.x, b.y, plat)) {
+                        hitPlat = true;
+                        break;
+                    }
+                }
+                if (hitPlat) {
+                    const wasHoming = b.homing;
+                    const bx = b.x;
+                    const by = b.y;
+                    const owner = b.owner;
+                    const dmg = b.damage;
                     bullets.splice(i, 1);
+                    if (wasHoming) {
+                        triggerExplosion(bx, by, 105, dmg, owner, '#ef4444');
+                        if (game.pendingDeath) return;
+                    } else {
+                        spawnParticles(bx, by, b.color, 5, 160);
+                    }
+                    continue;
+                }
 
-                    if (target.hp <= 0) {
-                        spawnParticles(target.x, target.y, target.color, 26, 360);
-                        scoreRound(b.owner);
-                        return;
+                const targetIdx = 1 - b.owner;
+                const target = players[targetIdx];
+                if (target && !target.dead) {
+                    // Impenetrable forcefield blocks all incoming bullets and homing rockets
+                    if (target.shieldTimer > 0 && Math.hypot(b.x - target.x, b.y - target.y) < 48) {
+                        spawnParticles(b.x, b.y, '#818cf8', 10, 220);
+                        bullets.splice(i, 1);
+                        continue;
+                    }
+                    if (Math.abs(b.x - target.x) < target.w / 2 + (b.r || 4.5) + 4 &&
+                        Math.abs(b.y - target.y) < target.h / 2 + (b.r || 4.5) + 2) {
+                        if (b.homing) {
+                            const bx = b.x;
+                            const by = b.y;
+                            const owner = b.owner;
+                            const dmg = b.damage;
+                            bullets.splice(i, 1);
+                            triggerExplosion(bx, by, 105, dmg, owner, '#ef4444');
+                            if (game.pendingDeath) return;
+                        } else {
+                            target.hp = Math.max(0, target.hp - b.damage);
+                            target.hitFlash = 0.12;
+                            target.vx += (b.vx > 0 ? 1 : -1) * 180;
+                            game.shake = Math.min(12, game.shake + 4);
+                            spawnParticles(b.x, b.y, b.color, 9, 240);
+                            bullets.splice(i, 1);
+
+                            if (target.hp <= 0) {
+                                beginPlayerDeath(targetIdx, b.owner);
+                                return;
+                            }
+                        }
                     }
                 }
             }
@@ -1222,8 +1543,27 @@
             document.getElementById('p2HpBar').style.width = `${Math.max(0, players[1].hp)}%`;
             document.getElementById('p1DashBar').style.width = `${Math.max(0, (1 - players[0].dashCooldown / 1.6) * 100)}%`;
             document.getElementById('p2DashBar').style.width = `${Math.max(0, (1 - players[1].dashCooldown / 1.6) * 100)}%`;
-            document.getElementById('p1WeaponBadge').textContent = WEAPONS[players[0].weapon].name;
-            document.getElementById('p2WeaponBadge').textContent = WEAPONS[players[1].weapon].name;
+            const p1W = WEAPONS[players[0].weapon] || WEAPONS.pistol;
+            const p2W = WEAPONS[players[1].weapon] || WEAPONS.pistol;
+            document.getElementById('p1WeaponBadge').textContent = players[0].ammo === Infinity ? p1W.name : `${p1W.name} (${players[0].ammo})`;
+            document.getElementById('p2WeaponBadge').textContent = players[1].ammo === Infinity ? p2W.name : `${p2W.name} (${players[1].ammo})`;
+
+            const p1AmmoPct = players[0].ammo === Infinity ? 100 : Math.max(0, (players[0].ammo / p1W.ammo) * 100);
+            const p2AmmoPct = players[1].ammo === Infinity ? 100 : Math.max(0, (players[1].ammo / p2W.ammo) * 100);
+            const p1AmmoBar = document.getElementById('p1AmmoBar');
+            const p2AmmoBar = document.getElementById('p2AmmoBar');
+            if (p1AmmoBar) p1AmmoBar.style.width = `${p1AmmoPct}%`;
+            if (p2AmmoBar) p2AmmoBar.style.width = `${p2AmmoPct}%`;
+
+            const p1ShieldBar = document.getElementById('p1ShieldBar');
+            const p2ShieldBar = document.getElementById('p2ShieldBar');
+            if (p1ShieldBar) p1ShieldBar.style.width = `${Math.max(0, players[0].shieldTimer > 0 ? (players[0].shieldTimer / 2.0) * 100 : (1 - players[0].shieldCooldown / 6.0) * 100)}%`;
+            if (p2ShieldBar) p2ShieldBar.style.width = `${Math.max(0, players[1].shieldTimer > 0 ? (players[1].shieldTimer / 2.0) * 100 : (1 - players[1].shieldCooldown / 6.0) * 100)}%`;
+
+            const p1GB = document.getElementById('p1GrenadeBadge');
+            const p2GB = document.getElementById('p2GrenadeBadge');
+            if (p1GB) p1GB.textContent = `💣 ${players[0].grenadesLeft}`;
+            if (p2GB) p2GB.textContent = `💣 ${players[1].grenadesLeft}`;
 
             const timerEl = document.getElementById('hudTimer');
             if (timerEl) {
@@ -1244,74 +1584,164 @@
             const footY = p.y + p.h / 2;
             const d = p.dodgeAnim || 0;
 
-            // Keep feet anchored at the bottom so the top shrinks by 50%
             ctx.translate(p.x, footY);
             ctx.translate(0, -p.baseH / 2);
 
-            ctx.strokeStyle = p.hitFlash > 0 ? '#ffffff' : p.color;
+            if (p.dead) {
+                ctx.rotate(p.deathAngle || 0);
+            }
+
+            if (!p.dead) {
+                ctx.strokeStyle = p.hitFlash > 0 ? '#ffffff' : p.color;
+                ctx.lineWidth = 4.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                const isMoving = p.grounded && Math.abs(p.vx) > 25;
+                const phase = p.runPhase;
+                const bob = isMoving ? Math.abs(Math.sin(phase)) * -3.5 * (1 - d) : 0;
+                const lean = isMoving ? p.facing * 4 * (1 - d) : 0;
+
+                const hipX = 0;
+                const hipY = 12 + d * 12 + bob;
+                const headX = p.facing * (d * 13) + lean;
+                const headY = -22 + d * 24 + bob;
+                const shoulderX = p.facing * (d * 9) + lean * 0.7;
+                const shoulderY = -11 + d * 22 + bob;
+
+                ctx.beginPath();
+                ctx.arc(headX, headY, 10, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(shoulderX, shoulderY);
+                ctx.lineTo(hipX, hipY);
+                ctx.stroke();
+
+                // Fluid walking/running leg kinematics with knee lift
+                const footBaselineY = 30;
+                const stride = isMoving ? 15 * (1 - d * 0.4) : 9;
+                const s1 = isMoving ? Math.sin(phase) : -0.6;
+                const s2 = isMoving ? Math.sin(phase + Math.PI) : 0.6;
+
+                const f1x = hipX + p.facing * s1 * stride;
+                const f1Lift = isMoving ? Math.max(0, Math.cos(phase)) * 8 * (1 - d * 0.5) : 0;
+                const f1y = footBaselineY - f1Lift;
+                const k1x = (hipX + f1x) * 0.5 + p.facing * (6 + Math.max(0, s1) * 5);
+                const k1y = (hipY + f1y) * 0.5 - f1Lift * 0.4 + d * 2;
+
+                const f2x = hipX + p.facing * s2 * stride;
+                const f2Lift = isMoving ? Math.max(0, Math.cos(phase + Math.PI)) * 8 * (1 - d * 0.5) : 0;
+                const f2y = footBaselineY - f2Lift;
+                const k2x = (hipX + f2x) * 0.5 + p.facing * (6 + Math.max(0, s2) * 5);
+                const k2y = (hipY + f2y) * 0.5 - f2Lift * 0.4 + d * 1;
+
+                ctx.beginPath();
+                ctx.moveTo(hipX, hipY);
+                ctx.lineTo(k1x, k1y);
+                ctx.lineTo(f1x, f1y);
+
+                ctx.moveTo(hipX, hipY);
+                ctx.lineTo(k2x, k2y);
+                ctx.lineTo(f2x, f2y);
+                ctx.stroke();
+
+                // Arms: defensive raised hands when holding up the forcefield
+                if (p.shieldTimer > 0) {
+                    ctx.save();
+                    ctx.translate(shoulderX, shoulderY + 3);
+                    ctx.scale(p.facing, 1);
+                    ctx.beginPath();
+                    // Front arm extended forward & bent up bracing the shield
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(14, -4);
+                    ctx.lineTo(22, -16);
+                    // Back arm raised defensively behind/beside it
+                    ctx.moveTo(0, 2);
+                    ctx.lineTo(10, 4);
+                    ctx.lineTo(18, -9);
+                    ctx.stroke();
+                    // Glowing energy palms
+                    ctx.fillStyle = '#c7d2fe';
+                    ctx.beginPath();
+                    ctx.arc(22, -16, 3.5, 0, Math.PI * 2);
+                    ctx.arc(18, -9, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else {
+                    ctx.save();
+                    ctx.translate(shoulderX, shoulderY + 4);
+                    ctx.scale(p.facing, 1);
+                    // Back swinging arm while walking
+                    const armSwing = isMoving ? Math.sin(phase + Math.PI) * 10 : -4;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(armSwing, 12);
+                    ctx.stroke();
+                    // Front weapon arm
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(13, -1);
+                    ctx.stroke();
+
+                    ctx.translate(10, -1);
+                    drawWeaponSprite(ctx, p.weapon, (WEAPONS[p.weapon] || WEAPONS.pistol).color);
+                    ctx.restore();
+                }
+
+                if (p.meleeTimer > 0) {
+                    ctx.save();
+                    ctx.translate(0, -4);
+                    ctx.scale(p.facing, 1);
+                    ctx.strokeStyle = '#f0abfc';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(16, 0, 32, -0.95, 0.95);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Glowing impenetrable forcefield dome
+                if (p.shieldTimer > 0) {
+                    ctx.save();
+                    ctx.strokeStyle = '#818cf8';
+                    ctx.fillStyle = 'rgba(129, 140, 248, 0.22)';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 44, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                ctx.restore();
+                return;
+            }
+
+            ctx.strokeStyle = p.color;
             ctx.lineWidth = 4.5;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
-
-            const swing = p.grounded && Math.abs(p.vx) > 25 ? Math.sin(p.runPhase) * 10 : 0;
-
-            // Ducking / crouching kinematics: lean forward, bend knees, lower head
-            const hipX = 0;
-            const hipY = 12 + d * 12;
-            const headX = p.facing * (d * 13);
-            const headY = -22 + d * 24;
-            const shoulderX = p.facing * (d * 9);
-            const shoulderY = -11 + d * 22;
-
-            // Head
             ctx.beginPath();
-            ctx.arc(headX, headY, 10, 0, Math.PI * 2);
+            ctx.arc(0, -22, 10, 0, Math.PI * 2);
+            ctx.moveTo(0, -11);
+            ctx.lineTo(0, 12);
+            ctx.moveTo(0, -4);
+            ctx.lineTo(16, -12);
+            ctx.moveTo(0, -4);
+            ctx.lineTo(-15, 6);
+            ctx.moveTo(0, 12);
+            ctx.lineTo(-10, 30);
+            ctx.moveTo(0, 12);
+            ctx.lineTo(11, 28);
             ctx.stroke();
-
-            // Torso leaning forward into a duck
-            ctx.beginPath();
-            ctx.moveTo(shoulderX, shoulderY);
-            ctx.lineTo(hipX, hipY);
-            ctx.stroke();
-
-            // Bent legs (knees bend out & forward while feet stay planted at baseH/2)
-            const footBaselineY = 30;
-            const backKneeX = hipX - p.facing * (8 + d * 6) + swing * (1 - d * 0.5);
-            const backKneeY = (hipY + footBaselineY) * 0.5 + d * 2;
-            const frontKneeX = hipX + p.facing * (6 + d * 11) - swing * (1 - d * 0.5);
-            const frontKneeY = (hipY + footBaselineY) * 0.5 + d * 1;
-
-            ctx.beginPath();
-            ctx.moveTo(hipX, hipY);
-            ctx.lineTo(backKneeX, backKneeY);
-            ctx.lineTo(hipX - 9 + swing * (1 - d * 0.5), footBaselineY);
-
-            ctx.moveTo(hipX, hipY);
-            ctx.lineTo(frontKneeX, frontKneeY);
-            ctx.lineTo(hipX + 9 - swing * (1 - d * 0.5), footBaselineY);
-            ctx.stroke();
-
-            // Weapon Arm & Gun
-            ctx.save();
-            ctx.translate(shoulderX, shoulderY + 4);
-            ctx.scale(p.facing, 1);
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(13, -1);
-            ctx.stroke();
-
-            ctx.translate(10, -1);
-            drawWeaponSprite(ctx, p.weapon, WEAPONS[p.weapon].color);
-            ctx.restore();
-
             ctx.restore();
         }
 
         function drawArena() {
             const { scale, offsetX, offsetY, vw, vh } = getWorldTransform();
-            const map = MAPS[currentMapKey];
+            const map = MAPS[currentMapKey] || MAPS.citadel;
 
-            // Background sky
             const bgGrad = ctx.createLinearGradient(0, 0, 0, vh);
             bgGrad.addColorStop(0, map.skyTop);
             bgGrad.addColorStop(1, map.skyBottom);
@@ -1324,15 +1754,6 @@
             ctx.translate(offsetX + shakeX, offsetY + shakeY);
             ctx.scale(scale, scale);
 
-            // Hazard floor
-            if (map.hazard) {
-                ctx.fillStyle = map.hazard.color;
-                ctx.globalAlpha = 0.65;
-                ctx.fillRect(-300, map.hazard.y, WORLD_W + 600, 400);
-                ctx.globalAlpha = 1;
-            }
-
-            // Platforms
             for (const plat of map.platforms) {
                 ctx.fillStyle = map.platFill;
                 ctx.beginPath();
@@ -1343,7 +1764,6 @@
                 ctx.fillRect(plat.x + 4, plat.y, plat.w - 8, 4);
             }
 
-            // Bounce pads
             for (const bp of (map.bouncePads || [])) {
                 ctx.fillStyle = '#facc15';
                 ctx.beginPath();
@@ -1351,15 +1771,14 @@
                 ctx.fill();
             }
 
-            // Falling weapon pickups (actual glowing weapons!)
             for (const c of crates) {
-                const wInfo = WEAPONS[c.weapon];
-                const bobY = Math.sin(c.bob) * 5;
+                const wInfo = WEAPONS[c.weapon] || WEAPONS.pistol;
+                const bobY = Math.sin(c.bob || 0) * 5;
                 ctx.save();
                 ctx.translate(c.x, c.y + bobY);
 
                 ctx.fillStyle = wInfo.color;
-                ctx.globalAlpha = 0.2;
+                ctx.globalAlpha = 0.22;
                 ctx.beginPath();
                 ctx.arc(0, 0, 26, 0, Math.PI * 2);
                 ctx.fill();
@@ -1370,18 +1789,66 @@
                 ctx.restore();
             }
 
-            // Players
             for (const p of players) drawStickman(p);
 
-            // Bullets
             for (const b of bullets) {
-                ctx.fillStyle = b.color;
-                ctx.beginPath();
-                ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2);
-                ctx.fill();
+                if (b.homing) {
+                    const angle = Math.atan2(b.vy || 0, b.vx || 1);
+                    ctx.save();
+                    ctx.translate(b.x, b.y);
+                    ctx.rotate(angle);
+
+                    const flameLen = 8 + Math.random() * 6;
+                    ctx.fillStyle = '#facc15';
+                    ctx.beginPath();
+                    ctx.moveTo(-10, -3);
+                    ctx.lineTo(-10 - flameLen, 0);
+                    ctx.lineTo(-10, 3);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.beginPath();
+                    ctx.moveTo(-10, -3.5);
+                    ctx.lineTo(-14, -7.5);
+                    ctx.lineTo(-5, -3.5);
+                    ctx.moveTo(-10, 3.5);
+                    ctx.lineTo(-14, 7.5);
+                    ctx.lineTo(-5, 3.5);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(-10, -3.5, 14, 7);
+
+                    ctx.fillStyle = b.color || '#ef4444';
+                    ctx.beginPath();
+                    ctx.moveTo(4, -4);
+                    ctx.lineTo(13, 0);
+                    ctx.lineTo(4, 4);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = b.color;
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, b.r || 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
             }
 
-            // Particles
+            for (const g of grenades) {
+                ctx.save();
+                ctx.translate(g.x, g.y);
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.arc(0, 0, g.r || 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fb923c';
+                ctx.fillRect(-2, -(g.r || 7) - 3, 4, 4);
+                ctx.restore();
+            }
+
             for (const pt of particles) {
                 ctx.fillStyle = pt.color;
                 ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
@@ -1389,10 +1856,9 @@
             }
             ctx.globalAlpha = 1;
 
-            // Round banner
             if (game.roundBannerTimer > 0 && game.state === 'playing') {
                 ctx.fillStyle = 'rgba(255,255,255,0.95)';
-                ctx.font = 'bold 84px Bangers, sans-serif';
+                ctx.font = 'bold 76px Bangers, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(game.roundBannerText, WORLD_W / 2, WORLD_H / 2 - 40);
@@ -1416,6 +1882,9 @@
                         <span class="px-1.5 py-0.5 rounded bg-slate-800">Move: ${formatKeyCode(p1.left)} / ${formatKeyCode(p1.right)}</span>
                         <span class="px-1.5 py-0.5 rounded bg-slate-800">Jump: ${formatKeyCode(p1.jump)}</span>
                         <span class="px-1.5 py-0.5 rounded bg-slate-800">Shoot: ${formatKeyCode(p1.shoot)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300">Grenade: ${formatKeyCode(p1.grenade)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300">Slash: ${formatKeyCode(p1.melee)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">Shield: ${formatKeyCode(p1.shield)}</span>
                         <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Dodge: ${formatKeyCode(p1.dodge)}</span>
                         <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Dash: ${formatKeyCode(p1.dash)}</span>
                     </div>
@@ -1426,6 +1895,9 @@
                         <span class="px-1.5 py-0.5 rounded bg-slate-800">Move: ${formatKeyCode(p2.left)} / ${formatKeyCode(p2.right)}</span>
                         <span class="px-1.5 py-0.5 rounded bg-slate-800">Jump: ${formatKeyCode(p2.jump)}</span>
                         <span class="px-1.5 py-0.5 rounded bg-slate-800">Shoot: ${formatKeyCode(p2.shoot)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300">Grenade: ${formatKeyCode(p2.grenade)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300">Slash: ${formatKeyCode(p2.melee)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">Shield: ${formatKeyCode(p2.shield)}</span>
                         <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Dodge: ${formatKeyCode(p2.dodge)}</span>
                         <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Dash: ${formatKeyCode(p2.dash)}</span>
                     </div>
@@ -1441,6 +1913,9 @@
                 { key: 'right', label: 'Move Right' },
                 { key: 'jump', label: 'Jump' },
                 { key: 'shoot', label: 'Shoot' },
+                { key: 'grenade', label: 'Grenade (3 Uses)' },
+                { key: 'melee', label: 'Melee Slash' },
+                { key: 'shield', label: 'Forcefield (2s / 6s CD)' },
                 { key: 'dodge', label: 'Dodge (50% Height)' },
                 { key: 'dash', label: 'Dash' }
             ];
@@ -1469,14 +1944,16 @@
             });
         }
 
-        // Online Room P2P Networking (PeerJS / WebRTC for GitHub Pages)
+        // ============================================================
+        // ONLINE ROOM P2P NETWORKING
+        // ============================================================
         const net = {
             peer: null,
             conn: null,
-            role: 'none', // 'none' | 'host' | 'guest'
+            role: 'none',
             room: '',
             connected: false,
-            remoteInput: { left: false, right: false, jump: false, shoot: false, dash: false, dodge: false },
+            remoteInput: { left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false },
             lastSend: 0
         };
 
@@ -1494,7 +1971,7 @@
             net.peer = null;
             net.connected = false;
             net.role = 'none';
-            net.remoteInput = { left: false, right: false, jump: false, shoot: false, dash: false, dodge: false };
+            net.remoteInput = { left: false, right: false, jump: false, shoot: false, grenade: false, melee: false, shield: false, dash: false, dodge: false };
         }
 
         function setupConnHandlers(conn, role) {
@@ -1502,8 +1979,13 @@
             net.role = role;
             conn.on('open', () => {
                 net.connected = true;
-                setNetStatus(role === 'host' ? `Friend joined ${net.room}! Click START.` : `Connected to ${net.room}! Waiting for host...`, 'bg-emerald-400');
-                showToast(role === 'host' ? 'Friend connected! Press START ONLINE DUEL.' : 'Connected! Waiting for host to start...');
+                if (role === 'host') {
+                    setNetStatus('Friend joined ' + net.room + '! Click START.', 'bg-emerald-400');
+                    showToast('Friend connected! Press START ONLINE DUEL.');
+                } else {
+                    setNetStatus('Connected to ' + net.room + '! Waiting for host...', 'bg-emerald-400');
+                    showToast('Connected! Waiting for host to start...');
+                }
             });
             conn.on('data', (data) => {
                 if (!data || !data.type) return;
@@ -1527,6 +2009,7 @@
                         }
                     }
                     if (Array.isArray(data.bullets)) bullets = data.bullets;
+                    if (Array.isArray(data.grenades)) grenades = data.grenades;
                     if (Array.isArray(data.crates)) crates = data.crates;
                     if (data.state === 'winner' && game.state !== 'winner') {
                         game.winner = data.winner;
@@ -1552,7 +2035,6 @@
             }
         }
 
-        let activeOnlineRoom = '';
         document.getElementById('btnCreateRoom')?.addEventListener('click', () => {
             if (typeof Peer === 'undefined') {
                 showToast('PeerJS failed to load. Check your internet.');
@@ -1560,7 +2042,6 @@
             }
             cleanupPeer();
             const code = Math.random().toString(36).substring(2, 8).toUpperCase();
-            activeOnlineRoom = code;
             net.room = code;
             net.role = 'host';
             document.getElementById('roomCodeInput').value = code;
@@ -1587,7 +2068,6 @@
             const code = (document.getElementById('roomCodeInput').value || '').trim().toUpperCase();
             if (!code) { showToast('Enter a 6-letter room code first.'); return; }
             cleanupPeer();
-            activeOnlineRoom = code;
             net.room = code;
             net.role = 'guest';
             setNetStatus(`Joining room ${code}...`, 'bg-amber-400');
@@ -1683,11 +2163,9 @@
             updateTouchControlsVisibility();
         }
 
-        // Game mode start buttons
         document.getElementById('btnStartLocal2P')?.addEventListener('click', () => startMatch('local'));
         document.getElementById('btnStartBot')?.addEventListener('click', () => startMatch('bot'));
 
-        // Map selector buttons
         document.querySelectorAll('.map-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 selectedMapOption = btn.dataset.map;
@@ -1703,22 +2181,18 @@
             showToast('Random Map selected!');
         });
 
-        // HUD & Pause buttons
         document.getElementById('btnToggleMusic')?.addEventListener('click', toggleMusic);
         document.getElementById('btnPause')?.addEventListener('click', togglePause);
         document.getElementById('btnResume')?.addEventListener('click', togglePause);
         document.getElementById('btnRestartMatch')?.addEventListener('click', () => startMatch(game.mode));
         document.getElementById('btnBackToMenu')?.addEventListener('click', returnToMenu);
 
-        // Winner overlay buttons
         document.getElementById('btnRematch')?.addEventListener('click', () => startMatch(game.mode));
         document.getElementById('btnWinnerMenu')?.addEventListener('click', returnToMenu);
 
-        // Speed selectors
         document.getElementById('speedSelectMenu')?.addEventListener('change', (e) => setGameSpeed(e.target.value));
         document.getElementById('speedSelectPause')?.addEventListener('change', (e) => setGameSpeed(e.target.value));
 
-        // Keybind settings modal buttons
         document.getElementById('btnOpenSettingsMenu')?.addEventListener('click', openSettings);
         document.getElementById('btnOpenSettingsPause')?.addEventListener('click', openSettings);
         document.getElementById('btnCloseSettings')?.addEventListener('click', closeSettings);
@@ -1732,7 +2206,6 @@
             showToast('Keybinds reset to defaults!');
         });
 
-        // Touch pad toggle button
         document.getElementById('btnToggleTouchAlways')?.addEventListener('click', () => {
             forceTouchPads = !forceTouchPads;
             const lbl = document.getElementById('touchToggleLabel');
@@ -1740,7 +2213,6 @@
             updateTouchControlsVisibility();
         });
 
-        // On-screen touch controls
         document.querySelectorAll('#touchControls [data-touch]').forEach(btn => {
             const action = btn.dataset.touch;
             const press = (e) => {
@@ -1759,7 +2231,6 @@
             btn.addEventListener('mouseleave', release);
         });
 
-        // Keyboard input & key rebinding
         window.addEventListener('keydown', (e) => {
             if (listeningFor) {
                 e.preventDefault();
@@ -1801,12 +2272,10 @@
 
             if (game.mode === 'online' && net.connected) {
                 if (net.role === 'guest') {
-                    // Guest sends local P1 keys to control Player 2 on the host
                     if (now - net.lastSend > 28) {
                         sendNet({ type: 'input', input: getPlayerInput(1) });
                         net.lastSend = now;
                     }
-                    // Keep floating weapons, particles, and round banner animating smoothly on P2's screen
                     if (game.state === 'playing') {
                         if (game.roundBannerTimer > 0) game.roundBannerTimer -= dt;
                         for (const c of crates) c.bob = (c.bob || 0) + dt * 4;
@@ -1820,7 +2289,6 @@
                         }
                     }
                 } else {
-                    // Host runs physics and broadcasts game state to guest
                     updateGame(dt);
                     if (now - net.lastSend > 40 && players.length === 2) {
                         sendNet({
@@ -1835,10 +2303,14 @@
                             players: players.map(p => ({
                                 x: p.x, y: p.y, vx: p.vx, vy: p.vy, h: p.h,
                                 facing: p.facing, hp: p.hp, grounded: p.grounded,
-                                weapon: p.weapon, dodgeAnim: p.dodgeAnim,
-                                dashCooldown: p.dashCooldown, hitFlash: p.hitFlash, runPhase: p.runPhase
+                                weapon: p.weapon, ammo: p.ammo, grenadesLeft: p.grenadesLeft,
+                                meleeTimer: p.meleeTimer, shieldTimer: p.shieldTimer, shieldCooldown: p.shieldCooldown,
+                                dodgeAnim: p.dodgeAnim,
+                                dashCooldown: p.dashCooldown, hitFlash: p.hitFlash, runPhase: p.runPhase,
+                                dead: p.dead, deathTimer: p.deathTimer, deathAngle: p.deathAngle
                             })),
-                            bullets: bullets.map(b => ({ x: b.x, y: b.y, color: b.color })),
+                            bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, color: b.color, r: b.r, homing: b.homing })),
+                            grenades: grenades.map(g => ({ x: g.x, y: g.y, r: g.r })),
                             crates: crates.map(c => ({ x: c.x, y: c.y, weapon: c.weapon, bob: c.bob }))
                         });
                         net.lastSend = now;
