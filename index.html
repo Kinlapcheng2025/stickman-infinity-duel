@@ -1142,11 +1142,12 @@
                         createPlayer(1, 340, 310, '#22d3ee', 1, 'SQUAD', false),
                         createPlayer(2, 1080, 415, '#e879f9', -1, 'BOSS', true)
                     ];
-                } else {
+                } else if (game.bossSquadSize === 3) {
                     players = [
-                        createPlayer(0, 160, 415, '#38bdf8', 1, 'SQUAD', false),
+                        createPlayer(0, 150, 415, '#38bdf8', 1, 'SQUAD', false),
                         createPlayer(1, 300, 310, '#22d3ee', 1, 'SQUAD', false),
-                        createPlayer(2, 1080, 415, '#e879f9', -1, 'BOSS', true)
+                        createPlayer(2, 460, 415, '#facc15', 1, 'SQUAD', false),
+                        createPlayer(3, 1080, 415, '#e879f9', -1, 'BOSS', true)
                     ];
                 }
             } else {
@@ -1904,393 +1905,13 @@
                 return;
             }
 
-            game.roundTimer = Math.max(0, game.roundTimer - dt);
-            if (game.roundTimer <= 0) {
-                let bestIdx = 0;
-                for (let i = 1; i < players.length; i++) {
-                    if (players[i].hp > players[bestIdx].hp) bestIdx = i;
-                }
-                scoreRound(bestIdx);
-                return;
+            if (!game.pendingDeath) {
+                game.pendingDeath = {
+                    victimIdx,
+                    scorerIdx,
+                    timer: 1.5
+                };
             }
-
-            game.crateTimer -= dt;
-            if (game.crateTimer <= 0 && crates.length < 2) {
-                const pool = ['shotgun', 'rifle', 'smg', 'sniper', 'railgun', 'rocket'];
-                const weapon = pool[Math.floor(Math.random() * pool.length)];
-                crates.push({
-                    x: 160 + Math.random() * (WORLD_W - 320),
-                    y: -30,
-                    vy: 0,
-                    weapon,
-                    bob: Math.random() * Math.PI * 2
-                });
-                game.crateTimer = 5.5 + Math.random() * 3.5;
-            }
-
-            // Rare falling power-ups (Heal 1/5 HP, Jump Boost, Speed Boost)
-            game.powerupTimer -= dt;
-            if (game.powerupTimer <= 0 && powerups.length < 1) {
-                const pPool = ['heal', 'jump', 'speed'];
-                const pType = pPool[Math.floor(Math.random() * pPool.length)];
-                powerups.push({
-                    x: 160 + Math.random() * (WORLD_W - 320),
-                    y: -30,
-                    vy: 0,
-                    type: pType,
-                    bob: Math.random() * Math.PI * 2,
-                    life: 16
-                });
-                game.powerupTimer = 14 + Math.random() * 8;
-            }
-
-            for (let i = 0; i < players.length; i++) {
-                const p = players[i];
-                if (p.dead) {
-                    p.deathTimer = Math.max(0, (p.deathTimer || 0) - dt);
-                    p.deathAlpha = Math.max(0, (p.deathAlpha ?? 1) - dt * 0.55);
-                    if (p.deathAlpha > 0) {
-                        p.vy += GRAVITY * 0.7 * dt;
-                        p.x += p.vx * dt;
-                        p.y += p.vy * dt;
-                        p.deathAngle += p.deathSpin * dt;
-                        for (const plat of map.platforms) {
-                            if (p.vy >= 0 && p.x > plat.x && p.x < plat.x + plat.w && p.y + 16 >= plat.y && p.y <= plat.y + 24) {
-                                p.y = plat.y - 16;
-                                p.vy *= -0.3;
-                                p.vx *= 0.8;
-                                p.deathSpin *= 0.75;
-                            }
-                        }
-                    }
-                    continue;
-                }
-                const inp = getPlayerInput(i);
-
-                if (p.fireCooldown > 0) p.fireCooldown -= dt;
-                if (p.grenadeCooldown > 0) p.grenadeCooldown -= dt;
-                if (p.meleeCooldown > 0) p.meleeCooldown -= dt;
-                if (p.meleeTimer > 0) p.meleeTimer -= dt;
-                if (p.shieldTimer > 0) p.shieldTimer -= dt;
-                if (p.shieldCooldown > 0) p.shieldCooldown -= dt;
-                if (p.dashCooldown > 0) p.dashCooldown -= dt;
-                if (p.dashTimer > 0) p.dashTimer -= dt;
-                if (p.dodgeCooldown > 0) p.dodgeCooldown -= dt;
-                if (p.dodgeTimer > 0) p.dodgeTimer -= dt;
-                if (p.hitFlash > 0) p.hitFlash -= dt;
-                if (p.jumpBoostTimer > 0) p.jumpBoostTimer -= dt;
-                if (p.speedBoostTimer > 0) p.speedBoostTimer -= dt;
-
-                if (inp.shield && p.shieldCooldown <= 0 && p.shieldTimer <= 0) {
-                    p.shieldTimer = 2.0;
-                    p.shieldCooldown = 6.0;
-                    spawnParticles(p.x, p.y, '#818cf8', 12, 180);
-                }
-
-                if (inp.melee && p.meleeCooldown <= 0) {
-                    p.meleeTimer = 0.2;
-                    p.meleeCooldown = 0.55;
-                    p.meleeHitDone = false;
-                }
-
-                if (p.meleeTimer > 0 && !p.meleeHitDone) {
-                    for (let tIdx = 0; tIdx < players.length; tIdx++) {
-                        if (tIdx === i) continue;
-                        const target = players[tIdx];
-                        if (!target || target.dead || areTeammates(p, target)) continue;
-                        const dx = target.x - p.x;
-                        const dy = target.y - p.y;
-                        if (Math.abs(dy) < 55 && Math.sign(dx || p.facing) === p.facing && Math.abs(dx) < 76) {
-                            p.meleeHitDone = true;
-                            target.hp = Math.max(0, target.hp - 24);
-                            target.hitFlash = 0.14;
-                            target.vx += p.facing * 320;
-                            target.vy = Math.min(target.vy, -180);
-                            game.shake = Math.min(12, game.shake + 5);
-                            spawnParticles(target.x, target.y, '#f0abfc', 12, 240);
-                            if (target.hp <= 0) triggerPlayerDeath(tIdx, i);
-                            break;
-                        }
-                    }
-                }
-
-                if (inp.dodge && p.dodgeCooldown <= 0 && p.dodgeTimer <= 0) {
-                    p.dodgeTimer = 0.42;
-                    p.dodgeCooldown = 1.05;
-                    if (!p.grounded && p.vy < 180) p.vy += 220;
-                    spawnParticles(p.x, p.y + p.h * 0.25, '#34d399', 8, 160);
-                }
-
-                const targetDodgeAnim = p.dodgeTimer > 0 ? 1 : 0;
-                p.dodgeAnim += (targetDodgeAnim - p.dodgeAnim) * Math.min(1, dt * 22);
-
-                const prevH = p.h;
-                const newH = p.baseH * (1 - 0.5 * p.dodgeAnim);
-                if (p.grounded) {
-                    const prevFoot = p.y + prevH / 2;
-                    p.h = newH;
-                    p.y = prevFoot - p.h / 2;
-                } else {
-                    p.h = newH;
-                }
-                const moveSpeed = (p.dodgeTimer > 0 ? 290 : 360) * (p.speedBoostTimer > 0 ? 1.42 : 1) * (p.isBoss ? 1.25 : 1);
-                if (p.dashTimer <= 0) {
-                    if (inp.left) {
-                        p.vx += (-moveSpeed - p.vx) * Math.min(1, dt * (p.isBoss ? 18 : 14));
-                        p.facing = -1;
-                        p.runPhase += dt * 12;
-                    } else if (inp.right) {
-                        p.vx += (moveSpeed - p.vx) * Math.min(1, dt * (p.isBoss ? 18 : 14));
-                        p.facing = 1;
-                        p.runPhase += dt * 12;
-                    } else {
-                        p.vx *= Math.pow(0.001, dt);
-                    }
-                }
-
-                if (inp.dash && p.dashCooldown <= 0) {
-                    p.dashCooldown = p.isBoss ? 1.15 : 1.6;
-                    p.dashTimer = 0.16;
-                    p.vx = p.facing * (p.isBoss ? 960 : 860);
-                    p.vy = -80;
-                    spawnParticles(p.x, p.y, '#fbbf24', 10, 200);
-                }
-
-                if (inp.jump && p.jumpsLeft > 0 && p.vy > -180) {
-                    const baseJump = p.isBoss ? -790 : -740;
-                    p.vy = p.jumpBoostTimer > 0 ? -950 : baseJump;
-                    p.grounded = false;
-                    p.jumpsLeft--;
-                    spawnParticles(p.x, p.y + p.h / 2, p.jumpBoostTimer > 0 ? '#38bdf8' : '#94a3b8', 6, 120);
-                }
-
-                if (inp.shoot && p.fireCooldown <= 0 && p.shieldTimer <= 0) {
-                    fireWeapon(p);
-                }
-
-                if (inp.grenade) {
-                    throwGrenade(p);
-                }
-
-                const prevBottom = p.y + p.h / 2;
-                p.vy += GRAVITY * dt;
-                p.x += p.vx * dt;
-                p.y += p.vy * dt;
-
-                if (p.x < 30) { p.x = 30; p.vx = 0; }
-                if (p.x > WORLD_W - 30) { p.x = WORLD_W - 30; p.vx = 0; }
-
-                p.grounded = false;
-                const newBottom = p.y + p.h / 2;
-                for (const plat of map.platforms) {
-                    if (p.vy >= 0 &&
-                        p.x + p.w / 2 > plat.x &&
-                        p.x - p.w / 2 < plat.x + plat.w &&
-                        prevBottom <= plat.y + 12 &&
-                        newBottom >= plat.y) {
-                        p.y = plat.y - p.h / 2;
-                        p.vy = 0;
-                        p.grounded = true;
-                        p.jumpsLeft = 1;
-                    }
-                }
-
-                for (const bp of (map.bouncePads || [])) {
-                    if (p.x + p.w / 2 > bp.x &&
-                        p.x - p.w / 2 < bp.x + bp.w &&
-                        p.y + p.h / 2 >= bp.y &&
-                        p.y + p.h / 2 <= bp.y + bp.h + 18) {
-                        p.vy = bp.power;
-                        p.grounded = false;
-                        p.jumpsLeft = 1;
-                        spawnParticles(bp.x + bp.w / 2, bp.y, '#facc15', 10, 260);
-                    }
-                }
-
-                if (p.y > WORLD_H + 140) {
-                    const fallbackScorer = players.findIndex((pl, idx) => idx !== i && !areTeammates(p, pl));
-                    triggerPlayerDeath(i, fallbackScorer >= 0 ? fallbackScorer : 0);
-                    return;
-                }
-            }
-
-            for (let i = crates.length - 1; i >= 0; i--) {
-                const c = crates[i];
-                c.bob += dt * 4;
-                c.vy += GRAVITY * 0.45 * dt;
-                c.y += c.vy * dt;
-
-                for (const plat of map.platforms) {
-                    if (c.vy >= 0 && c.x > plat.x && c.x < plat.x + plat.w && c.y + 18 >= plat.y && c.y <= plat.y + 20) {
-                        c.y = plat.y - 18;
-                        c.vy = 0;
-                    }
-                }
-
-                if (c.y > WORLD_H + 60) {
-                    crates.splice(i, 1);
-                    continue;
-                }
-
-                let picked = false;
-                for (const p of players) {
-                    if (!p.dead && Math.hypot(p.x - c.x, p.y - c.y) < 38) {
-                        p.weapon = c.weapon;
-                        p.ammo = (WEAPONS[c.weapon] || WEAPONS.pistol).ammo;
-                        spawnParticles(c.x, c.y, (WEAPONS[c.weapon] || WEAPONS.pistol).color, 12, 220);
-                        picked = true;
-                        break;
-                    }
-                }
-                if (picked) crates.splice(i, 1);
-            }
-
-            for (let i = powerups.length - 1; i >= 0; i--) {
-                const pu = powerups[i];
-                pu.bob += dt * 4.5;
-                pu.life -= dt;
-                pu.vy += GRAVITY * 0.3 * dt;
-                pu.y += pu.vy * dt;
-
-                for (const plat of map.platforms) {
-                    if (pu.vy >= 0 && pu.x > plat.x && pu.x < plat.x + plat.w && pu.y + 16 >= plat.y && pu.y <= plat.y + 20) {
-                        pu.y = plat.y - 16;
-                        pu.vy = 0;
-                    }
-                }
-
-                if (pu.y > WORLD_H + 60 || pu.life <= 0) {
-                    powerups.splice(i, 1);
-                    continue;
-                }
-
-                let picked = false;
-                for (const p of players) {
-                    if (!p.dead && Math.hypot(p.x - pu.x, p.y - pu.y) < 38) {
-                        const info = POWERUP_TYPES[pu.type] || POWERUP_TYPES.heal;
-                        if (pu.type === 'heal') {
-                            p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp / 5));
-                        } else if (pu.type === 'jump') {
-                            p.jumpBoostTimer = 6.0;
-                        } else if (pu.type === 'speed') {
-                            p.speedBoostTimer = 6.0;
-                        }
-                        spawnParticles(pu.x, pu.y, info.color, 14, 240);
-                        picked = true;
-                        break;
-                    }
-                }
-                if (picked) powerups.splice(i, 1);
-            }
-
-            for (let i = grenades.length - 1; i >= 0; i--) {
-                const g = grenades[i];
-                g.vy += GRAVITY * 0.72 * dt;
-                g.x += g.vx * dt;
-                g.y += g.vy * dt;
-                g.life -= dt;
-
-                let hit = g.life <= 0 || g.x < 0 || g.x > WORLD_W || g.y > WORLD_H;
-                if (!hit) {
-                    for (const plat of map.platforms) {
-                        if (g.x + g.r > plat.x && g.x - g.r < plat.x + plat.w && g.y + g.r > plat.y && g.y - g.r < plat.y + plat.h) {
-                            hit = true;
-                            break;
-                        }
-                    }
-                }
-                if (!hit) {
-                    const thrower = players[g.owner];
-                    for (let pIdx = 0; pIdx < players.length; pIdx++) {
-                        const p = players[pIdx];
-                        if (!p.dead && p.id !== g.owner && (!thrower || !areTeammates(thrower, p)) && Math.hypot(p.x - g.x, p.y - g.y) < 30) {
-                            hit = true;
-                            break;
-                        }
-                    }
-                }
-                if (hit) {
-                    explodeGrenade(g);
-                    grenades.splice(i, 1);
-                }
-            }
-
-            for (let i = bullets.length - 1; i >= 0; i--) {
-                const b = bullets[i];
-                const shooter = players[b.owner];
-                if (b.homing) {
-                    const target = players.find((pl, idx) => idx !== b.owner && !pl.dead && (!shooter || !areTeammates(shooter, pl)));
-                    if (target) {
-                        const desired = Math.atan2(target.y - b.y, target.x - b.x);
-                        const cur = Math.atan2(b.vy, b.vx);
-                        let diff = desired - cur;
-                        while (diff > Math.PI) diff -= Math.PI * 2;
-                        while (diff < -Math.PI) diff += Math.PI * 2;
-                        const turn = Math.max(-4.2 * dt, Math.min(4.2 * dt, diff));
-                        const next = cur + turn;
-                        const spd = Math.hypot(b.vx, b.vy) || 640;
-                        b.vx = Math.cos(next) * spd;
-                        b.vy = Math.sin(next) * spd;
-                    }
-                }
-
-                b.x += b.vx * dt;
-                b.y += b.vy * dt;
-                b.life -= dt;
-
-                if (b.life <= 0 || b.x < -40 || b.x > WORLD_W + 40 || b.y < -40 || b.y > WORLD_H + 40) {
-                    bullets.splice(i, 1);
-                    continue;
-                }
-
-                let hitPlat = false;
-                for (const plat of map.platforms) {
-                    if (b.x > plat.x && b.x < plat.x + plat.w && b.y > plat.y && b.y < plat.y + plat.h) {
-                        hitPlat = true;
-                        break;
-                    }
-                }
-                if (hitPlat) {
-                    spawnParticles(b.x, b.y, b.color, 6, 160);
-                    bullets.splice(i, 1);
-                    continue;
-                }
-
-                for (let tIdx = 0; tIdx < players.length; tIdx++) {
-                    if (tIdx === b.owner) continue;
-                    const target = players[tIdx];
-                    if (!target || target.dead || (shooter && areTeammates(shooter, target))) continue;
-                    if (target.shieldTimer > 0 && Math.hypot(b.x - target.x, b.y - target.y) < 46) {
-                        spawnParticles(b.x, b.y, '#818cf8', 8, 220);
-                        bullets.splice(i, 1);
-                        break;
-                    }
-                    if (Math.abs(b.x - target.x) < target.w / 2 + 8 && Math.abs(b.y - target.y) < target.h / 2 + 4) {
-                        target.hp = Math.max(0, target.hp - b.damage);
-                        target.hitFlash = 0.12;
-                        target.vx += (b.vx > 0 ? 1 : -1) * 180;
-                        game.shake = Math.min(12, game.shake + 4);
-                        spawnParticles(b.x, b.y, b.color, 9, 240);
-                        bullets.splice(i, 1);
-
-                        if (target.hp <= 0) {
-                            triggerPlayerDeath(tIdx, b.owner);
-                        }
-                        break;
-                    }
-                }
-            }
-
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const pt = particles[i];
-                pt.x += pt.vx * dt;
-                pt.y += pt.vy * dt;
-                pt.vy += 400 * dt;
-                pt.life -= dt;
-                if (pt.life <= 0) particles.splice(i, 1);
-            }
-
-            updateHUD();
         }
 
         function updateHUD() {
@@ -2326,7 +1947,8 @@
             if (p2GB) p2GB.textContent = `💣 ${players[1].grenadesLeft}`;
 
             const p3HudCard = document.getElementById('p3HudCard');
-            if (players.length >= 3 && players[2]) {
+            const p3SquadPlayer = players.find(pl => pl && pl.id === 2 && !pl.isBoss) || (players.length >= 3 && !players[2].isBoss ? players[2] : null);
+            if (p3SquadPlayer) {
                 if (p3HudCard) p3HudCard.classList.remove('hidden');
                 const p3ScoreEl = document.getElementById('p3Score');
                 const p3HpBar = document.getElementById('p3HpBar');
@@ -2335,15 +1957,15 @@
                 const p3ShieldBar = document.getElementById('p3ShieldBar');
                 const p3WeaponBadge = document.getElementById('p3WeaponBadge');
                 const p3GrenadeBadge = document.getElementById('p3GrenadeBadge');
-                const p3W = WEAPONS[players[2].weapon] || WEAPONS.pistol;
-                const p3Inf = !Number.isFinite(players[2].ammo);
-                const p3HpPct = Math.max(0, (players[2].hp / (players[2].maxHp || 100)) * 100);
+                const p3W = WEAPONS[p3SquadPlayer.weapon] || WEAPONS.pistol;
+                const p3Inf = !Number.isFinite(p3SquadPlayer.ammo);
+                const p3HpPct = Math.max(0, (p3SquadPlayer.hp / (p3SquadPlayer.maxHp || 100)) * 100);
                 if (p3ScoreEl) p3ScoreEl.textContent = game.scores[2] || 0;
                 if (p3HpBar) p3HpBar.style.width = `${p3HpPct}%`;
-                if (p3AmmoBar) p3AmmoBar.style.width = `${p3Inf ? 100 : Math.max(0, (players[2].ammo / p3W.ammo) * 100)}%`;
-                if (p3ShieldBar) p3ShieldBar.style.width = `${Math.max(0, players[2].shieldTimer > 0 ? (players[2].shieldTimer / 2.0) * 100 : (1 - players[2].shieldCooldown / 6.0) * 100)}%`;
-                if (p3WeaponBadge) p3WeaponBadge.textContent = p3Inf ? p3W.name : `${p3W.name} (${players[2].ammo})`;
-                if (p3GrenadeBadge) p3GrenadeBadge.textContent = `💣 ${players[2].grenadesLeft}`;
+                if (p3AmmoBar) p3AmmoBar.style.width = `${p3Inf ? 100 : Math.max(0, (p3SquadPlayer.ammo / p3W.ammo) * 100)}%`;
+                if (p3ShieldBar) p3ShieldBar.style.width = `${Math.max(0, p3SquadPlayer.shieldTimer > 0 ? (p3SquadPlayer.shieldTimer / 2.0) * 100 : (1 - p3SquadPlayer.shieldCooldown / 6.0) * 100)}%`;
+                if (p3WeaponBadge) p3WeaponBadge.textContent = p3Inf ? p3W.name : `${p3W.name} (${p3SquadPlayer.ammo})`;
+                if (p3GrenadeBadge) p3GrenadeBadge.textContent = `💣 ${p3SquadPlayer.grenadesLeft}`;
             } else if (p3HudCard) {
                 p3HudCard.classList.add('hidden');
             }
@@ -2929,18 +2551,10 @@
                     updateHUD();
                 }
             });
-            conn.on('open', () => {
-                net.connected = true;
-                if (role === 'host') {
-                    const pCount = 1 + net.conns.length;
-                    try { conn.send({ type: 'welcome', playerIdx: conn._playerIdx, teams: [...threePTeams] }); } catch (e) {}
-                    setNetStatus(`${pCount}/3 players in ${net.room}! Click START.`, 'bg-emerald-400');
-                    showToast(`Player ${conn._playerIdx + 1} joined! (${pCount}/3 in room)`);
-                } else {
-                    net.connected = false;
-                    setNetStatus('Disconnected from peer', 'bg-rose-400');
-                    showToast('Disconnected from host.');
-                }
+            conn.on('close', () => {
+                net.connected = false;
+                setNetStatus('Disconnected from peer', 'bg-rose-400');
+                showToast('Disconnected from host.');
             });
         }
 
