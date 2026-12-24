@@ -57,7 +57,7 @@
         #christmasSnowLayer {
             position: fixed;
             inset: 0;
-            z-index: 25;
+            z-index: 35;
             pointer-events: none;
             display: none;
             overflow: hidden;
@@ -92,7 +92,7 @@
             margin-bottom: 6px;
         }
         body.christmas-on .xmas-lights-bar {
-            display: flex;
+            display: flex !important;
         }
         .xmas-bulb {
             width: 8px;
@@ -984,7 +984,19 @@
 
         function setSantaEnabled(enabled, showMsg = true) {
             santaEnabled = Boolean(enabled);
-            document.body.classList.toggle('christmas-on', santaEnabled);
+            if (document.body) {
+                document.body.classList.toggle('christmas-on', santaEnabled);
+            }
+            const snowLayer = document.getElementById('christmasSnowLayer');
+            if (snowLayer) {
+                if (santaEnabled && !snowLayer.children.length) {
+                    buildChristmasSnowLayer();
+                }
+                snowLayer.style.display = santaEnabled ? 'block' : 'none';
+            }
+            document.querySelectorAll('.xmas-lights-bar').forEach(bar => {
+                bar.style.display = santaEnabled ? 'flex' : 'none';
+            });
             const lbl = document.getElementById('santaToggleLabel');
             if (lbl) {
                 lbl.textContent = santaEnabled ? 'ON' : 'OFF';
@@ -2681,15 +2693,42 @@
             if (santaEnabled) {
                 const nowSec = performance.now() * 0.001;
                 ctx.save();
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-                for (let i = 0; i < 36; i++) {
-                    const fx = ((i * 97 + nowSec * (18 + (i % 4) * 9)) % (vw + 40)) - 20;
-                    const fy = ((i * 53 + nowSec * (36 + (i % 5) * 14)) % (vh + 40)) - 20;
-                    const fr = 1.5 + (i % 3);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                for (let i = 0; i < 48; i++) {
+                    const fx = ((i * 97 + nowSec * (22 + (i % 4) * 10)) % (vw + 40)) - 20;
+                    const fy = ((i * 53 + nowSec * (44 + (i % 5) * 16)) % (vh + 40)) - 20;
+                    const fr = 1.8 + (i % 3);
                     ctx.beginPath();
                     ctx.arc(fx, fy, fr, 0, Math.PI * 2);
                     ctx.fill();
                 }
+
+                // Festive garland & blinking Christmas bulbs along the top of the screen
+                const bulbColors = ['#ef4444', '#34d399', '#facc15', '#38bdf8', '#f472b6'];
+                const bulbCount = Math.max(12, Math.floor(vw / 56));
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let b = 0; b <= bulbCount; b++) {
+                    const bx = (b / bulbCount) * vw;
+                    const by = 8 + Math.sin(b * 0.9) * 4;
+                    if (b === 0) ctx.moveTo(bx, by);
+                    else ctx.lineTo(bx, by);
+                }
+                ctx.stroke();
+
+                for (let b = 0; b < bulbCount; b++) {
+                    const bx = ((b + 0.5) / bulbCount) * vw;
+                    const by = 10 + Math.sin((b + 0.5) * 0.9) * 4;
+                    const col = bulbColors[b % bulbColors.length];
+                    const pulse = 0.65 + 0.35 * Math.sin(nowSec * 4.5 + b);
+                    ctx.globalAlpha = pulse;
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
                 ctx.restore();
             }
 
