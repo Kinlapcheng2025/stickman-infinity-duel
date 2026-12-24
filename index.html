@@ -48,10 +48,67 @@
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(148, 163, 184, 0.25);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        body.christmas-on .glass-panel {
+            border-color: rgba(248, 113, 113, 0.45);
+            box-shadow: 0 0 28px rgba(220, 38, 38, 0.16), inset 0 1px 0 rgba(254, 240, 138, 0.22);
+        }
+        #christmasSnowLayer {
+            position: fixed;
+            inset: 0;
+            z-index: 25;
+            pointer-events: none;
+            display: none;
+            overflow: hidden;
+        }
+        body.christmas-on #christmasSnowLayer {
+            display: block;
+        }
+        .snowflake-flake {
+            position: absolute;
+            top: -20px;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 6px rgba(186, 230, 253, 0.7);
+            animation: xmasSnowFall linear infinite;
+        }
+        @keyframes xmasSnowFall {
+            0% {
+                transform: translateY(-24px) translateX(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(50vh) translateX(18px) rotate(180deg);
+            }
+            100% {
+                transform: translateY(105vh) translateX(-14px) rotate(360deg);
+            }
+        }
+        .xmas-lights-bar {
+            display: none;
+            justify-content: space-around;
+            align-items: center;
+            padding: 2px 8px 6px;
+            border-bottom: 1px dashed rgba(254, 240, 138, 0.35);
+            margin-bottom: 6px;
+        }
+        body.christmas-on .xmas-lights-bar {
+            display: flex;
+        }
+        .xmas-bulb {
+            width: 8px;
+            height: 11px;
+            border-radius: 999px;
+            animation: xmasBulbBlink 1.4s ease-in-out infinite alternate;
+        }
+        @keyframes xmasBulbBlink {
+            0% { opacity: 0.45; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.12); }
         }
     </style>
 </head>
-<body class="text-slate-100">
+<body class="text-slate-100 christmas-on">
+    <!-- Festive Snow & Garland Overlay -->
+    <div id="christmasSnowLayer" aria-hidden="true"></div>
     <!-- Fullscreen Game Canvas -->
     <canvas id="gameCanvas"></canvas>
 
@@ -152,6 +209,18 @@
     <!-- Main Menu Overlay -->
     <div id="menuOverlay" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-950/70 backdrop-blur-sm">
         <div class="w-full max-w-3xl glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 my-auto">
+            <div class="xmas-lights-bar" aria-hidden="true">
+                <span class="xmas-bulb bg-red-500 shadow-[0_0_8px_#ef4444]" style="animation-delay:0s"></span>
+                <span class="xmas-bulb bg-emerald-400 shadow-[0_0_8px_#34d399]" style="animation-delay:0.2s"></span>
+                <span class="xmas-bulb bg-amber-300 shadow-[0_0_8px_#fcd34d]" style="animation-delay:0.4s"></span>
+                <span class="xmas-bulb bg-sky-400 shadow-[0_0_8px_#38bdf8]" style="animation-delay:0.6s"></span>
+                <span class="xmas-bulb bg-red-500 shadow-[0_0_8px_#ef4444]" style="animation-delay:0.8s"></span>
+                <span class="xmas-bulb bg-emerald-400 shadow-[0_0_8px_#34d399]" style="animation-delay:1.0s"></span>
+                <span class="xmas-bulb bg-amber-300 shadow-[0_0_8px_#fcd34d]" style="animation-delay:1.2s"></span>
+                <span class="xmas-bulb bg-sky-400 shadow-[0_0_8px_#38bdf8]" style="animation-delay:0.3s"></span>
+                <span class="xmas-bulb bg-red-500 shadow-[0_0_8px_#ef4444]" style="animation-delay:0.5s"></span>
+                <span class="xmas-bulb bg-emerald-400 shadow-[0_0_8px_#34d399]" style="animation-delay:0.7s"></span>
+            </div>
             <!-- Header -->
             <div class="text-center">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-1">
@@ -279,14 +348,14 @@
                 </div>
             </div>
 
-            <!-- Separate Santa Claus Event Toggle -->
+            <!-- Separate Christmas Event Toggle -->
             <div class="bg-slate-900/80 border border-red-500/30 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-red-200">
-                    <span>🎅 Santa Claus Event</span>
-                    <span class="text-[10px] font-normal normal-case text-slate-400">Presents &amp; snowball chase when hit</span>
+                    <span>🎄 Christmas Event</span>
+                    <span class="text-[10px] font-normal normal-case text-slate-400">Santa, snow, lights &amp; Jingle Bells</span>
                 </div>
                 <button id="btnToggleSanta" type="button" class="btn-arcade px-3 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-400/40 text-xs font-black text-red-200 flex items-center gap-1">
-                    <span>SANTA CLAUS:</span>
+                    <span>CHRISTMAS EVENT:</span>
                     <span id="santaToggleLabel" class="text-emerald-300">ON</span>
                 </button>
             </div>
@@ -896,8 +965,26 @@
         let snowballs = [];
         let santaEnabled = true;
 
+        function buildChristmasSnowLayer() {
+            const layer = document.getElementById('christmasSnowLayer');
+            if (!layer) return;
+            layer.innerHTML = '';
+            const count = 28;
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake-flake';
+                flake.textContent = i % 3 === 0 ? '❄' : '•';
+                flake.style.left = `${(i * 3.7) % 100}%`;
+                flake.style.fontSize = `${10 + (i % 4) * 4}px`;
+                flake.style.animationDuration = `${6 + (i % 5) * 2.2}s`;
+                flake.style.animationDelay = `${-((i * 1.1) % 8)}s`;
+                layer.appendChild(flake);
+            }
+        }
+
         function setSantaEnabled(enabled, showMsg = true) {
             santaEnabled = Boolean(enabled);
+            document.body.classList.toggle('christmas-on', santaEnabled);
             const lbl = document.getElementById('santaToggleLabel');
             if (lbl) {
                 lbl.textContent = santaEnabled ? 'ON' : 'OFF';
@@ -911,7 +998,7 @@
                 game.santaTimer = 4 + Math.random() * 5;
             }
             if (showMsg) {
-                showToast(santaEnabled ? 'Santa Claus: ON' : 'Santa Claus: OFF');
+                showToast(santaEnabled ? 'Christmas Event: ON' : 'Christmas Event: OFF');
             }
         }
 
@@ -2591,6 +2678,21 @@
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, vw, vh);
 
+            if (santaEnabled) {
+                const nowSec = performance.now() * 0.001;
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                for (let i = 0; i < 36; i++) {
+                    const fx = ((i * 97 + nowSec * (18 + (i % 4) * 9)) % (vw + 40)) - 20;
+                    const fy = ((i * 53 + nowSec * (36 + (i % 5) * 14)) % (vh + 40)) - 20;
+                    const fr = 1.5 + (i % 3);
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
             ctx.save();
             const shakeX = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
             const shakeY = game.shake > 0 ? (Math.random() - 0.5) * game.shake : 0;
@@ -2608,128 +2710,34 @@
                 ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 8);
                 ctx.fill();
 
-                ctx.fillStyle = map.platTop;
-                ctx.fillRect(plat.x + 4, plat.y, plat.w - 8, 4);
+                ctx.fillStyle = santaEnabled ? '#f8fafc' : map.platTop;
+                ctx.fillRect(plat.x + 4, plat.y, plat.w - 8, santaEnabled ? 6 : 4);
+                if (santaEnabled) {
+                    ctx.fillStyle = map.platTop;
+                    ctx.fillRect(plat.x + 6, plat.y + 6, plat.w - 12, 2);
+                }
             }
 
             for (const bp of (map.bouncePads || [])) {
+                ctx.save();
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.roundRect(bp.x, bp.y + 4, bp.w, Math.max(4, bp.h - 4), 4);
+                ctx.fill();
+
                 ctx.fillStyle = '#facc15';
                 ctx.beginPath();
-                ctx.roundRect(bp.x, bp.y, bp.w, bp.h, 6);
+                ctx.roundRect(bp.x + 2, bp.y, Math.max(4, bp.w - 4), 6, 3);
                 ctx.fill();
-            }
 
-            for (const c of crates) {
-                const wInfo = WEAPONS[c.weapon] || WEAPONS.pistol;
-                const bobY = Math.sin(c.bob || 0) * 5;
-                ctx.save();
-                ctx.translate(c.x, c.y + bobY);
-
-                ctx.fillStyle = wInfo.color;
-                ctx.globalAlpha = 0.22;
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 1.5;
                 ctx.beginPath();
-                ctx.arc(0, 0, 26, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.globalAlpha = 1;
-
-                ctx.translate(-10, 0);
-                drawWeaponSprite(ctx, c.weapon, wInfo.color);
-                ctx.restore();
-            }
-
-            for (const pu of powerups) {
-                const info = POWERUP_TYPES[pu.type] || POWERUP_TYPES.heal;
-                const bobY = Math.sin(pu.bob || 0) * 5;
-                ctx.save();
-                ctx.translate(pu.x, pu.y + bobY);
-
-                ctx.fillStyle = info.color;
-                ctx.globalAlpha = 0.25;
-                ctx.beginPath();
-                ctx.arc(0, 0, 22, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.globalAlpha = 1;
-                ctx.fillStyle = '#0f172a';
-                ctx.strokeStyle = info.color;
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(0, 0, 14, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.moveTo(bp.x + bp.w * 0.35, bp.y - 2);
+                ctx.lineTo(bp.x + bp.w * 0.5, bp.y - 7);
+                ctx.lineTo(bp.x + bp.w * 0.65, bp.y - 2);
                 ctx.stroke();
-
-                ctx.fillStyle = info.color;
-                ctx.font = 'bold 16px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(info.symbol, 0, 1);
                 ctx.restore();
-            }
-
-            if (santa) {
-                const bob = Math.sin(santa.walkPhase || 0) * 3;
-                ctx.save();
-                ctx.translate(santa.x, santa.y);
-                ctx.scale(santa.facing, 1);
-
-                ctx.fillStyle = '#92400e';
-                ctx.beginPath();
-                ctx.ellipse(-16, -2 + bob, 14, 18, -0.3, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#78350f';
-                ctx.fillRect(-20, -20 + bob, 8, 5);
-
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(-8, 16, 7, 10);
-                ctx.fillRect(2, 16, 7, 10);
-
-                ctx.fillStyle = '#dc2626';
-                ctx.beginPath();
-                ctx.roundRect(-13, -12 + bob, 26, 30, 8);
-                ctx.fill();
-
-                ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(-13, 14 + bob, 26, 4);
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(-13, 2 + bob, 26, 5);
-                ctx.fillStyle = '#facc15';
-                ctx.fillRect(-4, 1 + bob, 8, 7);
-
-                ctx.fillStyle = '#fed7aa';
-                ctx.beginPath();
-                ctx.arc(0, -22 + bob, 9, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#f8fafc';
-                ctx.beginPath();
-                ctx.arc(2, -16 + bob, 8, 0, Math.PI);
-                ctx.fill();
-
-                ctx.fillStyle = '#dc2626';
-                ctx.beginPath();
-                ctx.moveTo(-9, -26 + bob);
-                ctx.lineTo(9, -26 + bob);
-                ctx.lineTo(-4, -40 + bob);
-                ctx.closePath();
-                ctx.fill();
-                ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(-10, -28 + bob, 20, 4);
-                ctx.beginPath();
-                ctx.arc(-5, -40 + bob, 4, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-
-                if (santa.farewellTimer > 0 && santa.farewellText) {
-                    ctx.save();
-                    ctx.font = 'bold 28px Bangers, Inter, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'bottom';
-                    ctx.lineWidth = 6;
-                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
-                    ctx.strokeText(santa.farewellText, santa.x, santa.y - 50 + bob);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillText(santa.farewellText, santa.x, santa.y - 50 + bob);
-                    ctx.restore();
-                }
             }
 
             for (const pr of presents) {
@@ -2747,6 +2755,101 @@
                 ctx.arc(-5, -16, 4, 0, Math.PI * 2);
                 ctx.arc(5, -16, 4, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.restore();
+            }
+
+            if (santa) {
+                ctx.save();
+                ctx.translate(santa.x, santa.y);
+                const wp = santa.walkPhase || 0;
+                const legSwing = Math.sin(wp) * 10;
+                const bob = Math.abs(Math.cos(wp)) * -3;
+                const sackBounce = Math.sin(wp * 2) * 2.5;
+
+                // Festive Christmas sack slung behind Santa's back
+                const sackX = -santa.facing * 17;
+                const sackY = 5 + bob + sackBounce;
+                ctx.fillStyle = '#b91c1c';
+                ctx.strokeStyle = '#7f1d1d';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(sackX, sackY, 11, 14, -santa.facing * 0.25, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Gold drawstring & tied top of the sack
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.roundRect(sackX - 5, sackY - 14, 10, 4, 2);
+                ctx.fill();
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.ellipse(sackX - santa.facing * 2, sackY - 17, 6, 4, -santa.facing * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 4.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, 10 + bob);
+                ctx.lineTo(legSwing, 28);
+                ctx.moveTo(0, 10 + bob);
+                ctx.lineTo(-legSwing, 28);
+                ctx.stroke();
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.ellipse(0, -2 + bob, 15, 16, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(-13, 3 + bob);
+                ctx.lineTo(13, 3 + bob);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 4.5;
+                ctx.beginPath();
+                ctx.moveTo(santa.facing * 8, -8 + bob);
+                ctx.lineTo(santa.facing * (18 + Math.sin(wp) * 4), -12 + bob);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.arc(0, -22 + bob, 9.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(0, -17 + bob, 9.5, 0, Math.PI);
+                ctx.fill();
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.moveTo(-9, -27 + bob);
+                ctx.lineTo(9, -27 + bob);
+                ctx.lineTo(santa.facing * 16, -42 + bob);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.roundRect(-10, -30 + bob, 20, 5, 2.5);
+                ctx.arc(santa.facing * 16, -42 + bob, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                if ((santa.farewellTimer || 0) > 0 && santa.farewellText) {
+                    ctx.font = 'bold 20px Bangers, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.9)';
+                    ctx.strokeText(santa.farewellText, 0, -54 + bob);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(santa.farewellText, 0, -54 + bob);
+                }
+
                 ctx.restore();
             }
 
@@ -3482,6 +3585,8 @@
         }
 
         window.onload = function () {
+            buildChristmasSnowLayer();
+            setSantaEnabled(santaEnabled, false);
             Object.values(MAPS).forEach(ensureMapFloor);
             update3PTeamUI();
             renderControlsGuide();
