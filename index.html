@@ -164,9 +164,8 @@
 
             <!-- Game Modes -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <!-- Left Column: 2P Local & VS Bot stacked compactly -->
+                <!-- Left Column: 2P Local, VS Bot, Boss Mode -->
                 <div class="flex flex-col gap-3">
-                    <!-- 2P Local -->
                     <div class="bg-slate-900/80 border border-sky-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
                         <div>
                             <div class="flex items-center gap-2 text-sky-400 font-black text-sm">
@@ -179,7 +178,6 @@
                         </button>
                     </div>
 
-                    <!-- VS Bot AI -->
                     <div class="bg-slate-900/80 border border-rose-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
                         <div>
                             <div class="flex items-center gap-2 text-rose-400 font-black text-sm">
@@ -192,7 +190,6 @@
                         </button>
                     </div>
 
-                    <!-- Boss Raid Mode (Local 1v1 vs Boss) -->
                     <div class="bg-slate-900/80 border border-fuchsia-500/40 rounded-2xl p-3.5 flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between">
@@ -280,6 +277,18 @@
                     </div>
                     <div id="netStatusText" class="text-[10px] text-slate-400 mt-1.5 text-center truncate">Ready for P2P Room</div>
                 </div>
+            </div>
+
+            <!-- Separate Santa Claus Event Toggle -->
+            <div class="bg-slate-900/80 border border-red-500/30 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-red-200">
+                    <span>🎅 Santa Claus Event</span>
+                    <span class="text-[10px] font-normal normal-case text-slate-400">Presents &amp; snowball chase when hit</span>
+                </div>
+                <button id="btnToggleSanta" type="button" class="btn-arcade px-3 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-400/40 text-xs font-black text-red-200 flex items-center gap-1">
+                    <span>SANTA CLAUS:</span>
+                    <span id="santaToggleLabel" class="text-emerald-300">ON</span>
+                </button>
             </div>
 
             <!-- 3P Mode & Team Setup (Full Width) -->
@@ -870,6 +879,7 @@
             roundBannerText: '',
             crateTimer: 4.5,
             powerupTimer: 12,
+            santaTimer: 16,
             shake: 0,
             winner: -1,
             pendingDeath: null
@@ -881,6 +891,29 @@
         let particles = [];
         let crates = [];
         let powerups = [];
+        let santa = null;
+        let presents = [];
+        let snowballs = [];
+        let santaEnabled = true;
+
+        function setSantaEnabled(enabled, showMsg = true) {
+            santaEnabled = Boolean(enabled);
+            const lbl = document.getElementById('santaToggleLabel');
+            if (lbl) {
+                lbl.textContent = santaEnabled ? 'ON' : 'OFF';
+                lbl.className = santaEnabled ? 'text-emerald-300' : 'text-rose-300';
+            }
+            if (!santaEnabled) {
+                santa = null;
+                presents = [];
+                snowballs = [];
+            } else {
+                game.santaTimer = 4 + Math.random() * 5;
+            }
+            if (showMsg) {
+                showToast(santaEnabled ? 'Santa Claus: ON' : 'Santa Claus: OFF');
+            }
+        }
 
         const POWERUP_TYPES = {
             heal: { label: '+20 HP', color: '#22c55e', symbol: '+' },
@@ -920,6 +953,7 @@
                 dodgeTimer: 0,
                 dodgeCooldown: 0,
                 dodgeAnim: 0,
+                freezeTimer: 0,
                 hitFlash: 0,
                 runPhase: 0,
                 jumpBoostTimer: 0,
@@ -948,6 +982,57 @@
 
         const BASS_LINE = [110, 110, 130.81, 110, 98, 98, 123.47, 130.81];
         const LEAD_LINE = [440, 0, 523.25, 0, 587.33, 523.25, 440, 392, 329.63, 0, 392, 0, 440, 493.88, 523.25, 0];
+        // Complete Jingle Bells melody in eighth-note steps (145ms per step = ~103 BPM)
+        // Notes: E5=659.25, G5=783.99, C5=523.25, D5=587.33, F5=698.46, A5=880.00, B5=987.77
+        const JINGLE_BELLS_FULL = [
+            // "Jin-gle bells, jin-gle bells, jin-gle all the way!"
+            659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+            659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+            659.25, 0, 783.99, 0, 523.25, 0, 587.33, 0,
+            659.25, 0, 0, 0, 0, 0, 0, 0,
+
+            // "Oh, what fun it is to ride in a one-horse o-pen sleigh!"
+            698.46, 0, 698.46, 0, 698.46, 0, 698.46, 0,
+            698.46, 0, 659.25, 0, 659.25, 0, 659.25, 659.25,
+            659.25, 0, 587.33, 0, 587.33, 0, 659.25, 0,
+            587.33, 0, 0, 0, 783.99, 0, 0, 0,
+
+            // "Jin-gle bells, jin-gle bells, jin-gle all the way!"
+            659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+            659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
+            659.25, 0, 783.99, 0, 523.25, 0, 587.33, 0,
+            659.25, 0, 0, 0, 0, 0, 0, 0,
+
+            // "Oh, what fun it is to ride in a one-horse o-pen sleigh!"
+            698.46, 0, 698.46, 0, 698.46, 0, 698.46, 0,
+            698.46, 0, 659.25, 0, 659.25, 0, 659.25, 659.25,
+            783.99, 0, 783.99, 0, 698.46, 0, 587.33, 0,
+            523.25, 0, 0, 0, 0, 0, 0, 0,
+
+            // Verse: "Dash-ing through the snow, in a one-horse o-pen sleigh,"
+            523.25, 0, 659.25, 0, 783.99, 0, 880.00, 0,
+            783.99, 0, 659.25, 0, 523.25, 0, 0, 0,
+            587.33, 0, 698.46, 0, 880.00, 0, 987.77, 0,
+            880.00, 0, 698.46, 0, 587.33, 0, 0, 0,
+
+            // "O'er the fields we go, laugh-ing all the way;"
+            659.25, 0, 783.99, 0, 880.00, 0, 783.99, 0,
+            659.25, 0, 587.33, 0, 523.25, 0, 587.33, 0,
+            659.25, 0, 587.33, 0, 523.25, 0, 587.33, 0,
+            659.25, 0, 0, 0, 783.99, 0, 783.99, 0,
+
+            // "Bells on bob-tail ring, ma-king spi-rits bright,"
+            523.25, 0, 659.25, 0, 783.99, 0, 880.00, 0,
+            783.99, 0, 659.25, 0, 523.25, 0, 0, 0,
+            587.33, 0, 698.46, 0, 880.00, 0, 987.77, 0,
+            880.00, 0, 698.46, 0, 587.33, 0, 0, 0,
+
+            // "What fun it is to ride and sing a sleigh-ing song to-night!"
+            783.99, 0, 783.99, 0, 783.99, 0, 783.99, 0,
+            880.00, 0, 783.99, 0, 698.46, 0, 587.33, 0,
+            523.25, 0, 0, 0, 783.99, 0, 0, 0,
+            523.25, 0, 0, 0, 0, 0, 0, 0
+        ];
 
         function initAudio() {
             if (!audioCtx) {
@@ -975,17 +1060,66 @@
             osc.stop(now + duration);
         }
 
+        function playBellJingle(vol = 0.045) {
+            if (!audioCtx || !musicEnabled) return;
+            // Bright sleigh-bell cluster chime + metallic jingle overtones
+            playTone(2093.0, 'sine', 0.09, vol, 1760.0);
+            playTone(2637.0, 'triangle', 0.07, vol * 0.75, 2349.3);
+            playTone(3136.0, 'sine', 0.06, vol * 0.55, 2793.8);
+        }
+
+        function triggerSantaFarewell(s, text = 'HOHOHO! MERRY CHRISTMAS!', duration = 2.0) {
+            if (!s) return;
+            s.saidFarewell = true;
+            s.farewellText = text;
+            s.farewellTimer = duration;
+        }
+
+        function startSantaSnowballRetreat(s, targetPlayer) {
+            if (!s) return;
+            s.provoked = true;
+            s.fleeing = false;
+            s.targetPlayerId = targetPlayer ? targetPlayer.id : 0;
+            const initialHp = targetPlayer ? targetPlayer.hp : 100;
+            const maxHp = targetPlayer ? (targetPlayer.maxHp || 100) : 100;
+            // Santa chases and pelts snowballs until the target loses 1/5 of their HP (or hits 80% max HP)
+            s.chaseTargetHp = Math.max(0, Math.min(initialHp - maxHp * 0.2, maxHp * 0.8));
+            s.snowballTimer = 0.08;
+            s.snowballsLeft = 999;
+            s.phase = 'chase';
+            if (targetPlayer) {
+                s.facing = targetPlayer.x < s.x ? -1 : 1;
+            }
+            if (s.entry === 'floor' || s.entry === 'ceiling') {
+                s.entry = 'left';
+                s.y = 435;
+                s.facing = s.x > WORLD_W / 2 ? -1 : 1;
+            }
+            triggerSantaFarewell(s, 'NAUGHTY CHILDREN!', 3.2);
+        }
+
         function tickMusic() {
             if (!musicEnabled || game.state !== 'playing') return;
             initAudio();
             if (!audioCtx) return;
 
-            const step = musicStep % 16;
-            if (step % 4 === 0) playTone(140, 'sine', 0.14, 0.16, 40);
-            if (step % 8 === 4) playTone(260, 'triangle', 0.08, 0.07, 120);
-            playTone(BASS_LINE[Math.floor(step / 2) % BASS_LINE.length], 'sawtooth', 0.16, 0.045);
-            const lead = LEAD_LINE[step];
-            if (lead > 0) playTone(lead, 'square', 0.15, 0.032);
+            if (santaEnabled) {
+                const note = JINGLE_BELLS_FULL[musicStep % JINGLE_BELLS_FULL.length];
+                if (note > 0) {
+                    playTone(note, 'triangle', 0.28, 0.075);
+                    playTone(note * 0.5, 'sine', 0.28, 0.03);
+                    playBellJingle(0.038);
+                } else if (musicStep % 4 === 0) {
+                    playBellJingle(0.03);
+                }
+            } else {
+                const step = musicStep % 16;
+                if (step % 4 === 0) playTone(140, 'sine', 0.14, 0.16, 40);
+                if (step % 8 === 4) playTone(260, 'triangle', 0.08, 0.07, 120);
+                playTone(BASS_LINE[Math.floor(step / 2) % BASS_LINE.length], 'sawtooth', 0.16, 0.045);
+                const lead = LEAD_LINE[step];
+                if (lead > 0) playTone(lead, 'square', 0.15, 0.032);
+            }
             musicStep++;
         }
 
@@ -1142,7 +1276,7 @@
                         createPlayer(1, 340, 310, '#22d3ee', 1, 'SQUAD', false),
                         createPlayer(2, 1080, 415, '#e879f9', -1, 'BOSS', true)
                     ];
-                } else if (game.bossSquadSize === 3) {
+                } else {
                     players = [
                         createPlayer(0, 150, 415, '#38bdf8', 1, 'SQUAD', false),
                         createPlayer(1, 300, 310, '#22d3ee', 1, 'SQUAD', false),
@@ -1161,10 +1295,14 @@
             particles = [];
             crates = [];
             powerups = [];
+            santa = null;
+            presents = [];
+            snowballs = [];
             game.pendingDeath = null;
             game.roundTimer = ROUND_DURATION;
             game.crateTimer = 4.5;
-            game.powerupTimer = 12 + Math.random() * 8;
+            game.powerupTimer = 6 + Math.random() * 4;
+            game.santaTimer = 11 + Math.random() * 8;
             game.roundBannerTimer = 1.2;
             game.roundBannerText = bannerText;
             updateHUD();
@@ -1184,7 +1322,7 @@
             } else {
                 game.scores[winnerIdx]++;
             }
-            game.shake = 14;
+            game.shake = 0;
             const topScore = Math.max(...game.scores);
             if (topScore >= WIN_SCORE) {
                 game.winner = winnerIdx;
@@ -1517,7 +1655,240 @@
                     bob: Math.random() * Math.PI * 2,
                     life: 16
                 });
-                game.powerupTimer = 14 + Math.random() * 8;
+                game.powerupTimer = 7 + Math.random() * 5;
+            }
+
+            if (!santa && presents.length < 2) {
+                game.santaTimer -= dt;
+                if (santaEnabled && game.santaTimer <= 0) {
+                    const entries = ['left', 'right', 'floor', 'ceiling'];
+                    const entry = entries[Math.floor(Math.random() * entries.length)];
+                    const dropX = 200 + Math.random() * (WORLD_W - 400);
+                    let sx = -80, sy = 425, tx = WORLD_W + 90, ty = 425;
+                    if (entry === 'left') { sx = -70; sy = 435; tx = WORLD_W + 80; ty = 435; }
+                    else if (entry === 'right') { sx = WORLD_W + 70; sy = 435; tx = -80; ty = 435; }
+                    else if (entry === 'floor') { sx = dropX; sy = 560; tx = dropX; ty = 560; }
+                    else if (entry === 'ceiling') { sx = dropX; sy = -80; tx = dropX; ty = -80; }
+                    santa = {
+                        entry,
+                        x: sx,
+                        y: sy,
+                        startX: sx,
+                        startY: sy,
+                        dropX,
+                        exitX: tx,
+                        exitY: ty,
+                        facing: entry === 'right' ? -1 : 1,
+                        dropped: false,
+                        saidFarewell: false,
+                        phase: 'enter',
+                        timer: 0,
+                        walkPhase: 0,
+                        farewellText: '',
+                        farewellTimer: 0,
+                        provoked: false,
+                        targetPlayerId: 0,
+                        snowballTimer: 0,
+                        snowballsLeft: 0
+                    };
+                    game.santaTimer = 18 + Math.random() * 12;
+                }
+            }
+
+            if (santa) {
+                santa.walkPhase += dt * (santa.provoked ? 12 : 7);
+                if (santa.farewellTimer > 0) {
+                    santa.farewellTimer = Math.max(0, santa.farewellTimer - dt);
+                }
+
+                if (santa.provoked) {
+                    const target = players.find(pl => pl && !pl.dead && pl.id === santa.targetPlayerId) || players.find(pl => pl && !pl.dead);
+                    const reachedChaseThreshold = !target || target.hp <= (santa.chaseTargetHp ?? 80);
+
+                    if (!santa.fleeing && reachedChaseThreshold) {
+                        santa.fleeing = true;
+                        santa.phase = 'retreat';
+                        santa.facing = santa.x < WORLD_W / 2 ? -1 : 1;
+                        triggerSantaFarewell(santa, 'HOHOHO! MERRY CHRISTMAS!', 3.2);
+                    }
+
+                    if (santa.fleeing) {
+                        santa.x += santa.facing * 235 * dt;
+                    } else if (target) {
+                        const dx = target.x - santa.x;
+                        const chaseDir = dx >= 0 ? 1 : -1;
+                        santa.facing = chaseDir;
+                        if (Math.abs(dx) > 130) {
+                            santa.x += chaseDir * 190 * dt;
+                        }
+                        santa.snowballTimer = (santa.snowballTimer || 0) - dt;
+                        if (santa.snowballTimer <= 0 && (santa.snowballsLeft || 0) > 0) {
+                            santa.snowballsLeft--;
+                            santa.snowballTimer = 0.26;
+                            const dy = (target.y - 8) - (santa.y - 12);
+                            const dist = Math.hypot(dx, dy) || 1;
+                            const spd = 560;
+                            snowballs.push({
+                                x: santa.x + chaseDir * 14,
+                                y: santa.y - 12,
+                                vx: (dx / dist) * spd,
+                                vy: (dy / dist) * spd - 55,
+                                r: 6,
+                                life: 2.2
+                            });
+                        }
+                    }
+                    if (santa.x < -110 || santa.x > WORLD_W + 110) {
+                        santa = null;
+                    }
+                } else {
+                    const speed = 155;
+                    if (santa.entry === 'left' || santa.entry === 'right') {
+                        if (santa.dropped && !santa.saidFarewell && Math.abs(santa.x - santa.dropX) > 35) {
+                            triggerSantaFarewell(santa, 'HOHOHO! MERRY CHRISTMAS!', 3.2);
+                        }
+                        santa.x += santa.facing * speed * dt;
+                        if (!santa.dropped && Math.abs(santa.x - santa.dropX) < 18) {
+                            santa.dropped = true;
+                            presents.push({ x: santa.x, y: santa.y - 12, vy: -220, shake: 0, life: 22 });
+                            spawnParticles(santa.x, santa.y, '#ef4444', 10, 180);
+                        }
+                        if ((santa.entry === 'left' && santa.x > WORLD_W + 90) || (santa.entry === 'right' && santa.x < -90)) {
+                            santa = null;
+                        }
+                    } else if (santa.entry === 'floor') {
+                        if (santa.phase === 'enter') {
+                            santa.y -= 125 * dt;
+                            if (santa.y <= 435) {
+                                santa.y = 435;
+                                santa.phase = 'drop';
+                                santa.timer = 1.1;
+                                if (!santa.dropped) {
+                                    santa.dropped = true;
+                                    presents.push({ x: santa.x, y: santa.y - 16, vy: -280, shake: 0, life: 22 });
+                                    spawnParticles(santa.x, santa.y, '#facc15', 12, 200);
+                                }
+                            }
+                        } else if (santa.phase === 'drop') {
+                            santa.timer -= dt;
+                            if (santa.timer <= 0) {
+                                santa.phase = 'exit';
+                                triggerSantaFarewell(santa, 'HOHOHO! MERRY CHRISTMAS!', 3.2);
+                            }
+                        } else {
+                            santa.y += 130 * dt;
+                            if (santa.y > 590) santa = null;
+                        }
+                    } else if (santa.entry === 'ceiling') {
+                        if (santa.phase === 'enter') {
+                            santa.y += 140 * dt;
+                            if (santa.y >= 170) {
+                                santa.y = 170;
+                                santa.phase = 'drop';
+                                santa.timer = 1.1;
+                                if (!santa.dropped) {
+                                    santa.dropped = true;
+                                    presents.push({ x: santa.x, y: santa.y + 16, vy: 80, shake: 0, life: 22 });
+                                    spawnParticles(santa.x, santa.y, '#22c55e', 12, 200);
+                                }
+                            }
+                        } else if (santa.phase === 'drop') {
+                            santa.timer -= dt;
+                            if (santa.timer <= 0) {
+                                santa.phase = 'exit';
+                                triggerSantaFarewell(santa, 'HOHOHO! MERRY CHRISTMAS!', 3.2);
+                            }
+                        } else {
+                            santa.y -= 145 * dt;
+                            if (santa.y < -100) santa = null;
+                        }
+                    }
+                }
+            }
+
+            for (let i = snowballs.length - 1; i >= 0; i--) {
+                const sb = snowballs[i];
+                sb.vy += GRAVITY * 0.25 * dt;
+                sb.x += sb.vx * dt;
+                sb.y += sb.vy * dt;
+                sb.life -= dt;
+
+                if (sb.life <= 0 || sb.x < -40 || sb.x > WORLD_W + 40 || sb.y < -40 || sb.y > WORLD_H + 60) {
+                    snowballs.splice(i, 1);
+                    continue;
+                }
+
+                let hitPlat = false;
+                for (const plat of map.platforms) {
+                    if (sb.x > plat.x && sb.x < plat.x + plat.w && sb.y > plat.y && sb.y < plat.y + plat.h) {
+                        hitPlat = true;
+                        break;
+                    }
+                }
+                if (hitPlat) {
+                    spawnParticles(sb.x, sb.y, '#e0f2fe', 7, 160);
+                    snowballs.splice(i, 1);
+                    continue;
+                }
+
+                let hitTarget = false;
+                for (const target of players) {
+                    if (!target || target.dead) continue;
+                    if (target.shieldTimer > 0 && Math.hypot(sb.x - target.x, sb.y - target.y) < 46) {
+                        spawnParticles(sb.x, sb.y, '#818cf8', 7, 180);
+                        hitTarget = true;
+                        break;
+                    }
+                    if (Math.abs(sb.x - target.x) < target.w / 2 + 10 && Math.abs(sb.y - target.y) < target.h / 2 + 8) {
+                        target.hp = Math.max(0, target.hp - Math.ceil((target.maxHp || 100) * 0.05));
+                        target.hitFlash = 0.12;
+                        target.freezeTimer = Math.max(target.freezeTimer || 0, 0.5);
+                        target.vx = 0;
+                        target.vy = 0;
+                        spawnParticles(sb.x, sb.y, '#bae6fd', 12, 220);
+                        hitTarget = true;
+                        break;
+                    }
+                }
+                if (hitTarget) {
+                    snowballs.splice(i, 1);
+                }
+            }
+
+            for (let i = presents.length - 1; i >= 0; i--) {
+                const pr = presents[i];
+                pr.shake += dt * 14;
+                pr.life -= dt;
+                pr.vy += GRAVITY * 0.55 * dt;
+                pr.y += pr.vy * dt;
+
+                for (const plat of map.platforms) {
+                    if (pr.vy >= 0 && pr.x > plat.x && pr.x < plat.x + plat.w && pr.y + 15 >= plat.y && pr.y <= plat.y + 22) {
+                        pr.y = plat.y - 15;
+                        pr.vy = Math.abs(pr.vy) > 120 ? -Math.abs(pr.vy) * 0.25 : 0;
+                    }
+                }
+
+                if (pr.y > WORLD_H + 80 || pr.life <= 0) {
+                    presents.splice(i, 1);
+                    continue;
+                }
+
+                let picked = false;
+                for (const p of players) {
+                    if (!p.dead && Math.hypot(p.x - pr.x, p.y - pr.y) < 40) {
+                        p.hp = Math.min(p.maxHp, p.hp + 30);
+                        p.grenadesLeft = Math.min(6, p.grenadesLeft + 2);
+                        if (Math.random() < 0.5) p.jumpBoostTimer = 6.0;
+                        else p.speedBoostTimer = 6.0;
+                        spawnParticles(pr.x, pr.y, '#ef4444', 12, 260);
+                        spawnParticles(pr.x, pr.y, '#22c55e', 10, 220);
+                        spawnParticles(pr.x, pr.y, '#facc15', 10, 200);
+                        picked = true;
+                        break;
+                    }
+                }
+                if (picked) presents.splice(i, 1);
             }
 
             for (let i = 0; i < players.length; i++) {
@@ -1556,6 +1927,13 @@
                 if (p.hitFlash > 0) p.hitFlash -= dt;
                 if (p.jumpBoostTimer > 0) p.jumpBoostTimer -= dt;
                 if (p.speedBoostTimer > 0) p.speedBoostTimer -= dt;
+
+                if ((p.freezeTimer || 0) > 0) {
+                    p.freezeTimer = Math.max(0, p.freezeTimer - dt);
+                    p.vx = 0;
+                    p.vy = 0;
+                    continue;
+                }
 
                 if (inp.shield && p.shieldCooldown <= 0 && p.shieldTimer <= 0) {
                     p.shieldTimer = 2.0;
@@ -1762,31 +2140,50 @@
 
             for (let i = grenades.length - 1; i >= 0; i--) {
                 const g = grenades[i];
+                const prevX = g.x;
+                const prevY = g.y;
                 g.vy += GRAVITY * 0.72 * dt;
                 g.x += g.vx * dt;
                 g.y += g.vy * dt;
                 g.life -= dt;
 
-                let hit = g.life <= 0 || g.x < 0 || g.x > WORLD_W || g.y > WORLD_H;
-                if (!hit) {
-                    for (const plat of map.platforms) {
-                        if (g.x + g.r > plat.x && g.x - g.r < plat.x + plat.w && g.y + g.r > plat.y && g.y - g.r < plat.y + plat.h) {
-                            hit = true;
-                            break;
+                if (g.x - g.r < 0) {
+                    g.x = g.r;
+                    g.vx = Math.abs(g.vx) * 0.65;
+                } else if (g.x + g.r > WORLD_W) {
+                    g.x = WORLD_W - g.r;
+                    g.vx = -Math.abs(g.vx) * 0.65;
+                }
+
+                for (const plat of map.platforms) {
+                    if (g.x + g.r > plat.x && g.x - g.r < plat.x + plat.w && g.y + g.r > plat.y && g.y - g.r < plat.y + plat.h) {
+                        if (prevY + g.r <= plat.y + 8 && g.vy > 0) {
+                            g.y = plat.y - g.r;
+                            g.vy = -Math.abs(g.vy) * 0.6;
+                            g.vx *= 0.85;
+                        } else if (prevY - g.r >= plat.y + plat.h - 8 && g.vy < 0) {
+                            g.y = plat.y + plat.h + g.r;
+                            g.vy = Math.abs(g.vy) * 0.6;
+                        } else if (prevX + g.r <= plat.x + 6) {
+                            g.x = plat.x - g.r;
+                            g.vx = -Math.abs(g.vx) * 0.65;
+                        } else if (prevX - g.r >= plat.x + plat.w - 6) {
+                            g.x = plat.x + plat.w + g.r;
+                            g.vx = Math.abs(g.vx) * 0.65;
                         }
                     }
                 }
-                if (!hit) {
-                    const thrower = players[g.owner];
-                    for (let pIdx = 0; pIdx < players.length; pIdx++) {
-                        const p = players[pIdx];
-                        if (!p.dead && p.id !== g.owner && (!thrower || !areTeammates(thrower, p)) && Math.hypot(p.x - g.x, p.y - g.y) < 30) {
-                            hit = true;
-                            break;
-                        }
+
+                let hitPlayer = false;
+                const thrower = players[g.owner];
+                for (let pIdx = 0; pIdx < players.length; pIdx++) {
+                    const p = players[pIdx];
+                    if (!p.dead && p.id !== g.owner && (!thrower || !areTeammates(thrower, p)) && Math.hypot(p.x - g.x, p.y - g.y) < 30) {
+                        hitPlayer = true;
+                        break;
                     }
                 }
-                if (hit) {
+                if (g.life <= 0 || g.y > WORLD_H + 80 || hitPlayer) {
                     explodeGrenade(g);
                     grenades.splice(i, 1);
                 }
@@ -1856,6 +2253,14 @@
                         break;
                     }
                 }
+                if (bullets[i] !== b) continue;
+
+                if (santa && Math.abs(b.x - santa.x) < 28 && Math.abs(b.y - santa.y) < 38) {
+                    spawnParticles(b.x, b.y, '#e0f2fe', 14, 240);
+                    bullets.splice(i, 1);
+                    startSantaSnowballRetreat(santa, shooter);
+                    continue;
+                }
             }
 
             for (let i = particles.length - 1; i >= 0; i--) {
@@ -1882,7 +2287,6 @@
             v.deathSpin = (scorerIdx === 0 ? 1 : -1) * 7.5;
             v.deathTimer = 2.0;
             v.deathAlpha = 1;
-            game.shake = 16;
             spawnParticles(v.x, v.y, v.color, 28, 380);
 
             if (game.mode === '3p' || game.mode === 'boss') {
@@ -1895,6 +2299,7 @@
                     }
                 }
                 if (roundOver && !game.pendingDeath) {
+                    game.shake = 0;
                     const winnerIdx = alive.length > 0 ? alive[0].id : scorerIdx;
                     game.pendingDeath = {
                         victimIdx,
@@ -1906,6 +2311,7 @@
             }
 
             if (!game.pendingDeath) {
+                game.shake = 0;
                 game.pendingDeath = {
                     victimIdx,
                     scorerIdx,
@@ -1922,6 +2328,14 @@
             const p2HpPct = Math.max(0, (players[1].hp / (players[1].maxHp || 100)) * 100);
             document.getElementById('p1HpBar').style.width = `${p1HpPct}%`;
             document.getElementById('p2HpBar').style.width = `${p2HpPct}%`;
+
+            const p1DashBar = document.getElementById('p1DashBar');
+            const p2DashBar = document.getElementById('p2DashBar');
+            const p1DashCd = players[0].isBoss ? 1.15 : 1.6;
+            const p2DashCd = players[1].isBoss ? 1.15 : 1.6;
+            if (p1DashBar) p1DashBar.style.width = `${Math.max(0, Math.min(100, (1 - (players[0].dashCooldown || 0) / p1DashCd) * 100))}%`;
+            if (p2DashBar) p2DashBar.style.width = `${Math.max(0, Math.min(100, (1 - (players[1].dashCooldown || 0) / p2DashCd) * 100))}%`;
+
             const p1W = WEAPONS[players[0].weapon] || WEAPONS.pistol;
             const p2W = WEAPONS[players[1].weapon] || WEAPONS.pistol;
             const p1Inf = !Number.isFinite(players[0].ammo);
@@ -1960,8 +2374,10 @@
                 const p3W = WEAPONS[p3SquadPlayer.weapon] || WEAPONS.pistol;
                 const p3Inf = !Number.isFinite(p3SquadPlayer.ammo);
                 const p3HpPct = Math.max(0, (p3SquadPlayer.hp / (p3SquadPlayer.maxHp || 100)) * 100);
+                const p3DashCd = p3SquadPlayer.isBoss ? 1.15 : 1.6;
                 if (p3ScoreEl) p3ScoreEl.textContent = game.scores[2] || 0;
                 if (p3HpBar) p3HpBar.style.width = `${p3HpPct}%`;
+                if (p3DashBar) p3DashBar.style.width = `${Math.max(0, Math.min(100, (1 - (p3SquadPlayer.dashCooldown || 0) / p3DashCd) * 100))}%`;
                 if (p3AmmoBar) p3AmmoBar.style.width = `${p3Inf ? 100 : Math.max(0, (p3SquadPlayer.ammo / p3W.ammo) * 100)}%`;
                 if (p3ShieldBar) p3ShieldBar.style.width = `${Math.max(0, p3SquadPlayer.shieldTimer > 0 ? (p3SquadPlayer.shieldTimer / 2.0) * 100 : (1 - p3SquadPlayer.shieldCooldown / 6.0) * 100)}%`;
                 if (p3WeaponBadge) p3WeaponBadge.textContent = p3Inf ? p3W.name : `${p3W.name} (${p3SquadPlayer.ammo})`;
@@ -2112,6 +2528,18 @@
                     ctx.restore();
                 }
 
+                if ((p.freezeTimer || 0) > 0) {
+                    ctx.save();
+                    ctx.strokeStyle = '#7dd3fc';
+                    ctx.fillStyle = 'rgba(125, 211, 252, 0.26)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.roundRect(-22, -38, 44, 72, 10);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
                 if (game.mode === '3p' && p.team) {
                     ctx.save();
                     ctx.font = 'bold 12px Inter, sans-serif';
@@ -2238,6 +2666,90 @@
                 ctx.restore();
             }
 
+            if (santa) {
+                const bob = Math.sin(santa.walkPhase || 0) * 3;
+                ctx.save();
+                ctx.translate(santa.x, santa.y);
+                ctx.scale(santa.facing, 1);
+
+                ctx.fillStyle = '#92400e';
+                ctx.beginPath();
+                ctx.ellipse(-16, -2 + bob, 14, 18, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(-20, -20 + bob, 8, 5);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(-8, 16, 7, 10);
+                ctx.fillRect(2, 16, 7, 10);
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.roundRect(-13, -12 + bob, 26, 30, 8);
+                ctx.fill();
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(-13, 14 + bob, 26, 4);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(-13, 2 + bob, 26, 5);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(-4, 1 + bob, 8, 7);
+
+                ctx.fillStyle = '#fed7aa';
+                ctx.beginPath();
+                ctx.arc(0, -22 + bob, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.arc(2, -16 + bob, 8, 0, Math.PI);
+                ctx.fill();
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.moveTo(-9, -26 + bob);
+                ctx.lineTo(9, -26 + bob);
+                ctx.lineTo(-4, -40 + bob);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(-10, -28 + bob, 20, 4);
+                ctx.beginPath();
+                ctx.arc(-5, -40 + bob, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                if (santa.farewellTimer > 0 && santa.farewellText) {
+                    ctx.save();
+                    ctx.font = 'bold 28px Bangers, Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.lineWidth = 6;
+                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.92)';
+                    ctx.strokeText(santa.farewellText, santa.x, santa.y - 50 + bob);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(santa.farewellText, santa.x, santa.y - 50 + bob);
+                    ctx.restore();
+                }
+            }
+
+            for (const pr of presents) {
+                ctx.save();
+                ctx.translate(pr.x, pr.y);
+                ctx.rotate(Math.sin(pr.shake || 0) * 0.16);
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.roundRect(-14, -14, 28, 28, 4);
+                ctx.fill();
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(-3, -14, 6, 28);
+                ctx.fillRect(-14, -3, 28, 6);
+                ctx.beginPath();
+                ctx.arc(-5, -16, 4, 0, Math.PI * 2);
+                ctx.arc(5, -16, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
             for (const p of players) drawStickman(p);
 
             if (players.length === 0 && map.spawns && map.spawns.length >= 2) {
@@ -2300,6 +2812,19 @@
                 ctx.fill();
                 ctx.fillStyle = '#fb923c';
                 ctx.fillRect(-2, -(g.r || 7) - 3, 4, 4);
+                ctx.restore();
+            }
+
+            for (const sb of snowballs) {
+                ctx.save();
+                ctx.translate(sb.x, sb.y);
+                ctx.fillStyle = '#f0f9ff';
+                ctx.strokeStyle = '#7dd3fc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, sb.r || 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
                 ctx.restore();
             }
 
@@ -2450,9 +2975,8 @@
 
         function setupConnHandlers(conn, role) {
             if (role === 'host') {
-                // Assign first guest as P2 (1) and second guest as P3 (2)
                 const used = new Set(net.conns.map(c => c._playerIdx));
-                let assignedIdx = !used.has(1) ? 1 : (!used.has(2) ? 2 : 2);
+                const assignedIdx = !used.has(1) ? 1 : (!used.has(2) ? 2 : 2);
                 conn._playerIdx = assignedIdx;
                 if (!net.conns.includes(conn)) net.conns.push(conn);
                 net.conn = conn;
@@ -2466,7 +2990,7 @@
                 net.connected = true;
                 if (role === 'host') {
                     const pCount = 1 + net.conns.length;
-                    try { conn.send({ type: 'welcome', playerIdx: conn._playerIdx }); } catch (e) {}
+                    try { conn.send({ type: 'welcome', playerIdx: conn._playerIdx, teams: [...threePTeams] }); } catch (e) {}
                     setNetStatus(`${pCount}/3 players in ${net.room}! Click START.`, 'bg-emerald-400');
                     showToast(`Player ${conn._playerIdx + 1} joined! (${pCount}/3 in room)`);
                 } else {
@@ -2532,6 +3056,9 @@
                     if (Array.isArray(data.grenades)) grenades = data.grenades;
                     if (Array.isArray(data.crates)) crates = data.crates;
                     if (Array.isArray(data.powerups)) powerups = data.powerups;
+                    if ('santa' in data) santa = data.santa;
+                    if (Array.isArray(data.presents)) presents = data.presents;
+                    if (Array.isArray(data.snowballs)) snowballs = data.snowballs;
                     if (data.state === 'playing' && game.state !== 'playing') {
                         game.state = 'playing';
                         document.getElementById('menuOverlay').classList.add('hidden');
@@ -2582,17 +3109,22 @@
             document.getElementById('roomCodeInput').value = code;
             setNetStatus(`Creating room ${code}...`, 'bg-amber-400');
 
-            const peer = new Peer(`stickman-duel-${code}`);
-            net.peer = peer;
-            peer.on('open', () => {
-                setNetStatus(`Room ${code} open. Share code!`, 'bg-amber-400');
-                showToast(`Room ${code} created! Send it to your friend.`);
-            });
-            peer.on('connection', (conn) => setupConnHandlers(conn, 'host'));
-            peer.on('error', (err) => {
-                setNetStatus(`Error: ${err.type || 'connection'}`, 'bg-rose-400');
-                showToast('Could not create room. Try again.');
-            });
+            try {
+                const peer = new Peer(`stickman-duel-${code}`);
+                net.peer = peer;
+                peer.on('open', () => {
+                    setNetStatus(`Room ${code} open. Share code!`, 'bg-amber-400');
+                    showToast(`Room ${code} created! Send it to your friend.`);
+                });
+                peer.on('connection', (conn) => setupConnHandlers(conn, 'host'));
+                peer.on('error', (err) => {
+                    setNetStatus(`Error: ${err.type || 'connection'}`, 'bg-rose-400');
+                    showToast('Could not create room. Try again.');
+                });
+            } catch (err) {
+                setNetStatus('Online blocked in Preview. Host to play online.', 'bg-amber-400');
+                showToast('WebSockets are blocked in Canvas Preview. Deploy to GitHub Pages for Online Duel!');
+            }
         });
 
         document.getElementById('btnJoinRoom')?.addEventListener('click', () => {
@@ -2607,17 +3139,38 @@
             net.role = 'guest';
             setNetStatus(`Joining room ${code}...`, 'bg-amber-400');
 
-            const peer = new Peer();
-            net.peer = peer;
-            peer.on('open', () => {
-                const conn = peer.connect(`stickman-duel-${code}`, { reliable: true });
-                setupConnHandlers(conn, 'guest');
-            });
-            peer.on('connection', (conn) => setupConnHandlers(conn, 'guest'));
-            peer.on('error', (err) => {
-                setNetStatus(`Join error: ${err.type || 'not found'}`, 'bg-rose-400');
-                showToast('Room not found. Check the code!');
-            });
+            try {
+                const peer = new Peer();
+                net.peer = peer;
+                peer.on('open', () => {
+                    const conn = peer.connect(`stickman-duel-${code}`, { reliable: true });
+                    setupConnHandlers(conn, 'guest');
+                });
+                peer.on('connection', (conn) => setupConnHandlers(conn, 'guest'));
+                peer.on('error', (err) => {
+                    setNetStatus(`Join error: ${err.type || 'not found'}`, 'bg-rose-400');
+                    showToast('Room not found. Check the code!');
+                });
+            } catch (err) {
+                setNetStatus('Online blocked in Preview. Host to play online.', 'bg-amber-400');
+                showToast('WebSockets are blocked in Canvas Preview. Deploy to GitHub Pages for Online Duel!');
+            }
+        });
+
+        document.getElementById('btnCopyCode')?.addEventListener('click', () => {
+            const input = document.getElementById('roomCodeInput');
+            const code = (input && input.value ? input.value : '').trim().toUpperCase();
+            if (!code) { showToast('No room code to copy.'); return; }
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).catch(() => {});
+                }
+            } catch (e) {}
+            try {
+                input.select();
+                document.execCommand('copy');
+            } catch (e) {}
+            showToast(`Copied room code: ${code}`);
         });
 
         document.getElementById('btnStartOnline')?.addEventListener('click', () => {
@@ -2630,7 +3183,7 @@
                 sendNet({ type: 'start', mode: 'online', mapKey });
                 startMatch('online', mapKey);
             } else {
-                showToast('Waiting for the room host to press START.');
+                showToast('Waiting for the room host to press START ONLINE DUEL.');
             }
         });
 
@@ -2713,6 +3266,7 @@
         document.getElementById('btnOnlineTeam2')?.addEventListener('click', () => cycle3PTeam(2));
         document.getElementById('btnOnlineFFA')?.addEventListener('click', setFFA);
         document.getElementById('btnOnlineRandTeams')?.addEventListener('click', randomize3PTeams);
+        document.getElementById('btnToggleSanta')?.addEventListener('click', () => setSantaEnabled(!santaEnabled));
         document.getElementById('btnPreset2v1Me')?.addEventListener('click', set2v1AgainstMe);
         document.getElementById('btnRandomizeTeams')?.addEventListener('click', randomize3PTeams);
 
@@ -2860,6 +3414,15 @@
                         }
                         for (const c of crates) c.bob = (c.bob || 0) + dt * 4;
                         for (const pu of powerups) pu.bob = (pu.bob || 0) + dt * 4.5;
+                        for (const pr of presents) pr.shake = (pr.shake || 0) + dt * 14;
+                        for (const sb of snowballs) {
+                            sb.x += (sb.vx || 0) * dt;
+                            sb.y += (sb.vy || 0) * dt;
+                        }
+                        if (santa) {
+                            santa.walkPhase = (santa.walkPhase || 0) + dt * 10;
+                            if (santa.farewellTimer > 0) santa.farewellTimer = Math.max(0, santa.farewellTimer - dt);
+                        }
                         for (let i = particles.length - 1; i >= 0; i--) {
                             const pt = particles[i];
                             pt.x += pt.vx * dt;
@@ -2888,14 +3451,24 @@
                                 facing: p.facing, hp: p.hp, grounded: p.grounded,
                                 weapon: p.weapon, ammo: Number.isFinite(p.ammo) ? p.ammo : -1, grenadesLeft: p.grenadesLeft,
                                 meleeTimer: p.meleeTimer, shieldTimer: p.shieldTimer, shieldCooldown: p.shieldCooldown,
-                                dodgeAnim: p.dodgeAnim,
+                                dodgeAnim: p.dodgeAnim, freezeTimer: p.freezeTimer,
                                 dashCooldown: p.dashCooldown, hitFlash: p.hitFlash, runPhase: p.runPhase,
                                 dead: p.dead, deathTimer: p.deathTimer, deathAngle: p.deathAngle, deathAlpha: p.deathAlpha
                             })),
                             bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, color: b.color, r: b.r, homing: b.homing })),
                             grenades: grenades.map(g => ({ x: g.x, y: g.y, r: g.r })),
                             crates: crates.map(c => ({ x: c.x, y: c.y, weapon: c.weapon, bob: c.bob })),
-                            powerups: powerups.map(pu => ({ x: pu.x, y: pu.y, type: pu.type, bob: pu.bob }))
+                            powerups: powerups.map(pu => ({ x: pu.x, y: pu.y, type: pu.type, bob: pu.bob })),
+                            santa: santa ? {
+                                x: santa.x,
+                                y: santa.y,
+                                facing: santa.facing,
+                                walkPhase: santa.walkPhase,
+                                farewellText: santa.farewellText,
+                                farewellTimer: santa.farewellTimer
+                            } : null,
+                            presents: presents.map(pr => ({ x: pr.x, y: pr.y, shake: pr.shake })),
+                            snowballs: snowballs.map(sb => ({ x: sb.x, y: sb.y, vx: sb.vx, vy: sb.vy, r: sb.r }))
                         });
                         net.lastSend = now;
                     }
