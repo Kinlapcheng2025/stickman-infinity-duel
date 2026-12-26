@@ -107,15 +107,12 @@
     </style>
 </head>
 <body class="text-slate-100 christmas-on">
-    <!-- Festive Snow & Garland Overlay -->
     <div id="christmasSnowLayer" aria-hidden="true"></div>
-    <!-- Fullscreen Game Canvas -->
     <canvas id="gameCanvas"></canvas>
 
     <!-- In-Game HUD -->
     <div id="hud" class="hidden fixed inset-x-0 top-0 z-20 p-3 sm:p-4 pointer-events-none">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            <!-- Player 1 HUD -->
             <div class="flex-1 max-w-xs glass-panel rounded-2xl p-2.5 sm:p-3 border-l-4 border-l-sky-400">
                 <div class="flex items-center justify-between text-xs font-black uppercase">
                     <span class="text-sky-400 flex items-center gap-1 flex-wrap">
@@ -139,7 +136,6 @@
                 </div>
             </div>
 
-            <!-- Center Match Info & Controls -->
             <div class="flex flex-col items-center gap-1 pointer-events-auto">
                 <div class="glass-panel rounded-2xl px-4 py-1.5 text-center border-amber-400/30">
                     <div id="hudMapName" class="text-[10px] font-bold uppercase tracking-widest text-amber-300">SKY CITADEL</div>
@@ -156,7 +152,6 @@
                 </div>
             </div>
 
-            <!-- Player 3 HUD (Shown in 3P matches) -->
             <div id="p3HudCard" class="hidden flex-1 max-w-xs glass-panel rounded-2xl p-2.5 sm:p-3 border-t-4 border-t-amber-400">
                 <div class="flex items-center justify-between text-xs font-black uppercase">
                     <span class="text-amber-300 flex items-center gap-1 flex-wrap">
@@ -180,7 +175,6 @@
                 </div>
             </div>
 
-            <!-- Player 2 HUD -->
             <div class="flex-1 max-w-xs glass-panel rounded-2xl p-2.5 sm:p-3 border-r-4 border-r-rose-400">
                 <div class="flex items-center justify-between text-xs font-black uppercase">
                     <span id="p2Score" class="font-arcade text-2xl text-amber-300 leading-none">0</span>
@@ -221,7 +215,7 @@
                 <span class="xmas-bulb bg-red-500 shadow-[0_0_8px_#ef4444]" style="animation-delay:0.5s"></span>
                 <span class="xmas-bulb bg-emerald-400 shadow-[0_0_8px_#34d399]" style="animation-delay:0.7s"></span>
             </div>
-            <!-- Header -->
+
             <div class="text-center">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-1">
                     <i class="ph-fill ph-crosshair"></i> 2D Stickman Arena Shooter
@@ -231,9 +225,7 @@
                 </h1>
             </div>
 
-            <!-- Game Modes -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <!-- Left Column: 2P Local, VS Bot, Boss Mode -->
                 <div class="flex flex-col gap-3">
                     <div class="bg-slate-900/80 border border-sky-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
                         <div>
@@ -275,7 +267,6 @@
                     </div>
                 </div>
 
-                <!-- Right Column: Online Room -->
                 <div class="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-3.5 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between">
@@ -348,7 +339,6 @@
                 </div>
             </div>
 
-            <!-- Separate Christmas Event Toggle -->
             <div class="bg-slate-900/80 border border-red-500/30 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-red-200">
                     <span>🎄 Christmas Event</span>
@@ -360,7 +350,6 @@
                 </button>
             </div>
 
-            <!-- 3P Mode & Team Setup (Full Width) -->
             <div class="bg-slate-900/80 border border-amber-500/30 rounded-2xl p-3.5 space-y-2.5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
@@ -399,7 +388,6 @@
                 </div>
             </div>
 
-            <!-- Arena Map Selector -->
             <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5">
                 <div class="flex items-center justify-between gap-2 mb-2.5">
                     <span class="font-extrabold uppercase tracking-wider text-xs text-slate-300 flex items-center gap-1.5">
@@ -437,7 +425,6 @@
                     </button>
                 </div>
 
-                <!-- Live Map Preview Card -->
                 <div class="mt-3 bg-slate-950/75 border border-slate-700/80 rounded-2xl p-3 flex flex-col sm:flex-row items-center gap-3">
                     <canvas id="mapPreviewCanvas" width="260" height="146" class="w-full sm:w-52 h-auto rounded-xl border border-slate-700/80 shrink-0"></canvas>
                     <div class="flex-1 text-center sm:text-left">
@@ -448,7 +435,6 @@
                 </div>
             </div>
 
-            <!-- Controls Guide & Quick Actions -->
             <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                     <span class="font-extrabold uppercase tracking-wider text-slate-400">Controls Guide</span>
@@ -542,7 +528,7 @@
         </div>
     </div>
 
-    <!-- Touch Controls (Mobile / Optional) -->
+    <!-- Touch Controls -->
     <div id="touchControls" class="hidden fixed inset-x-0 bottom-0 z-20 p-4 flex justify-between items-end pointer-events-none">
         <div class="flex gap-2 pointer-events-auto">
             <button data-touch="left" type="button" class="w-14 h-14 rounded-2xl bg-slate-900/70 border border-sky-400/50 text-sky-300 text-2xl flex items-center justify-center active:bg-sky-500/40"><i class="ph-bold ph-arrow-left"></i></button>
@@ -559,7 +545,6 @@
         </div>
     </div>
 
-    <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 border border-amber-400/50 text-amber-200 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
     <script>
@@ -576,7 +561,8 @@
             smg: { name: 'SMG', damage: 9, speed: 980, cooldown: 0.08, spread: 0.11, pellets: 1, recoil: 45, color: '#facc15', ammo: 32 },
             sniper: { name: 'SNIPER', damage: 100, speed: 920, cooldown: 0.9, spread: 0.002, pellets: 1, recoil: 360, color: '#34d399', ammo: 5 },
             railgun: { name: 'RAILGUN', damage: 55, speed: 1650, cooldown: 1.05, spread: 0.005, pellets: 1, recoil: 420, color: '#22d3ee', ammo: 4 },
-            rocket: { name: 'ROCKET', damage: 44, speed: 640, cooldown: 0.65, spread: 0.01, pellets: 1, recoil: 260, color: '#ef4444', ammo: 2, homing: true }
+            rocket: { name: 'ROCKET', damage: 44, speed: 640, cooldown: 0.65, spread: 0.01, pellets: 1, recoil: 260, color: '#ef4444', ammo: 2, homing: true },
+            candycane: { name: 'CANDY CANE', damage: 28, speed: 1120, cooldown: 0.38, spread: 0.02, pellets: 1, recoil: 120, range: 94, color: '#f43f5e', ammo: 4, meleeWeapon: true, candyShard: true }
         };
 
         const MAPS = {
@@ -1081,52 +1067,42 @@
 
         const BASS_LINE = [110, 110, 130.81, 110, 98, 98, 123.47, 130.81];
         const LEAD_LINE = [440, 0, 523.25, 0, 587.33, 523.25, 440, 392, 329.63, 0, 392, 0, 440, 493.88, 523.25, 0];
-        // Complete Jingle Bells melody in eighth-note steps (145ms per step = ~103 BPM)
-        // Notes: E5=659.25, G5=783.99, C5=523.25, D5=587.33, F5=698.46, A5=880.00, B5=987.77
         const JINGLE_BELLS_FULL = [
-            // "Jin-gle bells, jin-gle bells, jin-gle all the way!"
             659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
             659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
             659.25, 0, 783.99, 0, 523.25, 0, 587.33, 0,
             659.25, 0, 0, 0, 0, 0, 0, 0,
 
-            // "Oh, what fun it is to ride in a one-horse o-pen sleigh!"
             698.46, 0, 698.46, 0, 698.46, 0, 698.46, 0,
             698.46, 0, 659.25, 0, 659.25, 0, 659.25, 659.25,
             659.25, 0, 587.33, 0, 587.33, 0, 659.25, 0,
             587.33, 0, 0, 0, 783.99, 0, 0, 0,
 
-            // "Jin-gle bells, jin-gle bells, jin-gle all the way!"
             659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
             659.25, 0, 659.25, 0, 659.25, 0, 0, 0,
             659.25, 0, 783.99, 0, 523.25, 0, 587.33, 0,
             659.25, 0, 0, 0, 0, 0, 0, 0,
 
-            // "Oh, what fun it is to ride in a one-horse o-pen sleigh!"
             698.46, 0, 698.46, 0, 698.46, 0, 698.46, 0,
             698.46, 0, 659.25, 0, 659.25, 0, 659.25, 659.25,
             783.99, 0, 783.99, 0, 698.46, 0, 587.33, 0,
             523.25, 0, 0, 0, 0, 0, 0, 0,
 
-            // Verse: "Dash-ing through the snow, in a one-horse o-pen sleigh,"
             523.25, 0, 659.25, 0, 783.99, 0, 880.00, 0,
             783.99, 0, 659.25, 0, 523.25, 0, 0, 0,
             587.33, 0, 698.46, 0, 880.00, 0, 987.77, 0,
             880.00, 0, 698.46, 0, 587.33, 0, 0, 0,
 
-            // "O'er the fields we go, laugh-ing all the way;"
             659.25, 0, 783.99, 0, 880.00, 0, 783.99, 0,
             659.25, 0, 587.33, 0, 523.25, 0, 587.33, 0,
             659.25, 0, 587.33, 0, 523.25, 0, 587.33, 0,
             659.25, 0, 0, 0, 783.99, 0, 783.99, 0,
 
-            // "Bells on bob-tail ring, ma-king spi-rits bright,"
             523.25, 0, 659.25, 0, 783.99, 0, 880.00, 0,
             783.99, 0, 659.25, 0, 523.25, 0, 0, 0,
             587.33, 0, 698.46, 0, 880.00, 0, 987.77, 0,
             880.00, 0, 698.46, 0, 587.33, 0, 0, 0,
 
-            // "What fun it is to ride and sing a sleigh-ing song to-night!"
             783.99, 0, 783.99, 0, 783.99, 0, 783.99, 0,
             880.00, 0, 783.99, 0, 698.46, 0, 587.33, 0,
             523.25, 0, 0, 0, 783.99, 0, 0, 0,
@@ -1161,7 +1137,6 @@
 
         function playBellJingle(vol = 0.045) {
             if (!audioCtx || !musicEnabled) return;
-            // Bright sleigh-bell cluster chime + metallic jingle overtones
             playTone(2093.0, 'sine', 0.09, vol, 1760.0);
             playTone(2637.0, 'triangle', 0.07, vol * 0.75, 2349.3);
             playTone(3136.0, 'sine', 0.06, vol * 0.55, 2793.8);
@@ -1181,7 +1156,6 @@
             s.targetPlayerId = targetPlayer ? targetPlayer.id : 0;
             const initialHp = targetPlayer ? targetPlayer.hp : 100;
             const maxHp = targetPlayer ? (targetPlayer.maxHp || 100) : 100;
-            // Santa chases and pelts snowballs until the target loses 1/5 of their HP (or hits 80% max HP)
             s.chaseTargetHp = Math.max(0, Math.min(initialHp - maxHp * 0.2, maxHp * 0.8));
             s.snowballTimer = 0.08;
             s.snowballsLeft = 999;
@@ -1256,6 +1230,55 @@
         function fireWeapon(p) {
             const w = WEAPONS[p.weapon] || WEAPONS.pistol;
             p.fireCooldown = w.cooldown;
+
+            if (w.candyShard) {
+                const gunX = p.x + p.facing * 24;
+                const gunY = p.y - 10;
+                const spreadAngle = (Math.random() - 0.5) * w.spread;
+                const dirAngle = (p.facing === 1 ? 0 : Math.PI) + spreadAngle;
+                bullets.push({
+                    x: gunX,
+                    y: gunY,
+                    vx: Math.cos(dirAngle) * w.speed,
+                    vy: Math.sin(dirAngle) * w.speed,
+                    owner: p.id,
+                    damage: w.damage,
+                    color: w.color,
+                    r: 6,
+                    candyShard: true,
+                    life: 1.4
+                });
+                p.vx -= p.facing * w.recoil;
+                spawnParticles(gunX, gunY, '#f43f5e', 5, 160);
+                spawnParticles(gunX, gunY, '#ffffff', 4, 140);
+
+                if (Number.isFinite(p.ammo)) {
+                    p.ammo--;
+                    if (p.ammo <= 0) {
+                        p.weapon = 'pistol';
+                        p.ammo = Infinity;
+                    }
+                }
+                return;
+            }
+
+            if (w.meleeWeapon) {
+                p.meleeTimer = 0.24;
+                p.meleeHitDone = false;
+                p.vx += p.facing * 170;
+                spawnParticles(p.x + p.facing * 28, p.y - 6, '#f43f5e', 10, 210);
+                spawnParticles(p.x + p.facing * 28, p.y - 6, '#f8fafc', 7, 170);
+
+                if (Number.isFinite(p.ammo)) {
+                    p.ammo--;
+                    if (p.ammo <= 0) {
+                        p.weapon = 'pistol';
+                        p.ammo = Infinity;
+                    }
+                }
+                return;
+            }
+
             const gunX = p.x + p.facing * 24;
             const gunY = p.y - 10;
 
@@ -1399,7 +1422,7 @@
             snowballs = [];
             game.pendingDeath = null;
             game.roundTimer = ROUND_DURATION;
-            game.crateTimer = 4.5;
+            game.crateTimer = 3.5 * 1.25;
             game.powerupTimer = 6 + Math.random() * 4;
             game.santaTimer = 11 + Math.random() * 8;
             game.roundBannerTimer = 1.2;
@@ -1502,6 +1525,25 @@
                 c.fillRect(18, -7, 6, 12);
                 c.fillStyle = '#facc15';
                 c.fillRect(-6, -3, 18, 4);
+            } else if (weaponKey === 'candycane') {
+                c.save();
+                c.strokeStyle = '#f43f5e';
+                c.lineWidth = 5.5;
+                c.lineCap = 'round';
+                c.beginPath();
+                c.moveTo(-6, 4);
+                c.lineTo(14, -8);
+                c.arc(17, -12, 5.5, Math.PI * 0.75, Math.PI * 1.95, false);
+                c.stroke();
+
+                c.strokeStyle = '#ffffff';
+                c.lineWidth = 2.2;
+                c.beginPath();
+                c.moveTo(-6, 4);
+                c.lineTo(14, -8);
+                c.arc(17, -12, 5.5, Math.PI * 0.75, Math.PI * 1.95, false);
+                c.stroke();
+                c.restore();
             }
         }
 
@@ -1730,7 +1772,7 @@
 
             game.crateTimer -= dt;
             if (game.crateTimer <= 0 && crates.length < 2) {
-                const pool = ['shotgun', 'rifle', 'smg', 'sniper', 'railgun', 'rocket'];
+                const pool = ['shotgun', 'rifle', 'smg', 'sniper', 'railgun', 'rocket', 'candycane'];
                 const weapon = pool[Math.floor(Math.random() * pool.length)];
                 crates.push({
                     x: 160 + Math.random() * (WORLD_W - 320),
@@ -1739,7 +1781,7 @@
                     weapon,
                     bob: Math.random() * Math.PI * 2
                 });
-                game.crateTimer = 5.5 + Math.random() * 3.5;
+                game.crateTimer = (4.0 + Math.random() * 2.5) * 1.25;
             }
 
             game.powerupTimer -= dt;
@@ -2044,23 +2086,34 @@
                     p.meleeTimer = 0.2;
                     p.meleeCooldown = 0.55;
                     p.meleeHitDone = false;
+                    if (p.weapon === 'candycane' && Number.isFinite(p.ammo)) {
+                        p.ammo--;
+                        if (p.ammo <= 0) {
+                            p.weapon = 'pistol';
+                            p.ammo = Infinity;
+                        }
+                    }
                 }
 
                 if (p.meleeTimer > 0 && !p.meleeHitDone) {
+                    const activeWeapon = WEAPONS[p.weapon] || WEAPONS.pistol;
+                    const isCandyMelee = Boolean(activeWeapon.meleeWeapon);
+                    const slashDmg = isCandyMelee ? activeWeapon.damage : 24;
+                    const slashRange = isCandyMelee ? activeWeapon.range : 76;
                     for (let tIdx = 0; tIdx < players.length; tIdx++) {
                         if (tIdx === i) continue;
                         const target = players[tIdx];
                         if (!target || target.dead || areTeammates(p, target)) continue;
                         const dx = target.x - p.x;
                         const dy = target.y - p.y;
-                        if (Math.abs(dy) < 55 && Math.sign(dx || p.facing) === p.facing && Math.abs(dx) < 76) {
+                        if (Math.abs(dy) < 62 && Math.sign(dx || p.facing) === p.facing && Math.abs(dx) < slashRange) {
                             p.meleeHitDone = true;
-                            target.hp = Math.max(0, target.hp - 24);
+                            target.hp = Math.max(0, target.hp - slashDmg);
                             target.hitFlash = 0.14;
-                            target.vx += p.facing * 320;
-                            target.vy = Math.min(target.vy, -180);
-                            game.shake = Math.min(12, game.shake + 5);
-                            spawnParticles(target.x, target.y, '#f0abfc', 12, 240);
+                            target.vx += p.facing * (isCandyMelee ? 390 : 320);
+                            target.vy = Math.min(target.vy, isCandyMelee ? -230 : -180);
+                            game.shake = Math.min(12, game.shake + (isCandyMelee ? 6 : 5));
+                            spawnParticles(target.x, target.y, isCandyMelee ? '#f43f5e' : '#f0abfc', 14, 250);
                             if (target.hp <= 0) triggerPlayerDeath(tIdx, i);
                             break;
                         }
@@ -2607,11 +2660,19 @@
                     ctx.save();
                     ctx.translate(0, -4);
                     ctx.scale(p.facing, 1);
-                    ctx.strokeStyle = '#f0abfc';
-                    ctx.lineWidth = 4;
+                    const isCandyMelee = Boolean((WEAPONS[p.weapon] || WEAPONS.pistol).meleeWeapon);
+                    ctx.strokeStyle = isCandyMelee ? '#f43f5e' : '#f0abfc';
+                    ctx.lineWidth = isCandyMelee ? 5 : 4;
                     ctx.beginPath();
-                    ctx.arc(16, 0, 32, -0.95, 0.95);
+                    ctx.arc(16, 0, isCandyMelee ? 42 : 32, -1.05, 1.05);
                     ctx.stroke();
+                    if (isCandyMelee) {
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(16, 0, 36, -0.85, 0.85);
+                        ctx.stroke();
+                    }
                     ctx.restore();
                 }
 
@@ -2703,7 +2764,6 @@
                     ctx.fill();
                 }
 
-                // Festive garland & blinking Christmas bulbs along the top of the screen
                 const bulbColors = ['#ef4444', '#34d399', '#facc15', '#38bdf8', '#f472b6'];
                 const bulbCount = Math.max(12, Math.floor(vw / 56));
                 ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
@@ -2779,6 +2839,41 @@
                 ctx.restore();
             }
 
+            for (const c of crates) {
+                const wInfo = WEAPONS[c.weapon] || WEAPONS.pistol;
+                const bobY = c.y + Math.sin(c.bob || 0) * 4;
+                ctx.save();
+                ctx.translate(c.x, bobY);
+
+                ctx.save();
+                ctx.translate(-6, 3);
+                ctx.scale(0.95, 0.95);
+                drawWeaponSprite(ctx, c.weapon, wInfo.color);
+                ctx.restore();
+                ctx.restore();
+            }
+
+            for (const pu of powerups) {
+                const info = POWERUP_TYPES[pu.type] || POWERUP_TYPES.heal;
+                const bobY = pu.y + Math.sin(pu.bob || 0) * 4;
+                ctx.save();
+                ctx.translate(pu.x, bobY);
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = info.color;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, 16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = info.color;
+                ctx.font = '900 14px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(info.symbol, 0, 1);
+                ctx.restore();
+            }
+
             for (const pr of presents) {
                 ctx.save();
                 ctx.translate(pr.x, pr.y);
@@ -2805,7 +2900,6 @@
                 const bob = Math.abs(Math.cos(wp)) * -3;
                 const sackBounce = Math.sin(wp * 2) * 2.5;
 
-                // Festive Christmas sack slung behind Santa's back
                 const sackX = -santa.facing * 17;
                 const sackY = 5 + bob + sackBounce;
                 ctx.fillStyle = '#b91c1c';
@@ -2816,7 +2910,6 @@
                 ctx.fill();
                 ctx.stroke();
 
-                // Gold drawstring & tied top of the sack
                 ctx.fillStyle = '#facc15';
                 ctx.beginPath();
                 ctx.roundRect(sackX - 5, sackY - 14, 10, 4, 2);
@@ -2936,6 +3029,28 @@
                     ctx.closePath();
                     ctx.fill();
 
+                    ctx.restore();
+                } else if (b.candyShard) {
+                    const angle = Math.atan2(b.vy || 0, b.vx || 1);
+                    ctx.save();
+                    ctx.translate(b.x, b.y);
+                    ctx.rotate(angle);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(13, 0);
+                    ctx.lineTo(-9, -5.5);
+                    ctx.lineTo(-5, 0);
+                    ctx.lineTo(-9, 5.5);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.fillRect(-3, -3.5, 4, 7);
+                    ctx.fillRect(3, -2, 3.5, 4);
                     ctx.restore();
                 } else {
                     ctx.fillStyle = b.color;
@@ -3597,7 +3712,7 @@
                                 dashCooldown: p.dashCooldown, hitFlash: p.hitFlash, runPhase: p.runPhase,
                                 dead: p.dead, deathTimer: p.deathTimer, deathAngle: p.deathAngle, deathAlpha: p.deathAlpha
                             })),
-                            bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, color: b.color, r: b.r, homing: b.homing })),
+                            bullets: bullets.map(b => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, color: b.color, r: b.r, homing: b.homing, candyShard: b.candyShard })),
                             grenades: grenades.map(g => ({ x: g.x, y: g.y, r: g.r })),
                             crates: crates.map(c => ({ x: c.x, y: c.y, weapon: c.weapon, bob: c.bob })),
                             powerups: powerups.map(pu => ({ x: pu.x, y: pu.y, type: pu.type, bob: pu.bob })),
